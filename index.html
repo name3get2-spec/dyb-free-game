@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>DYB 자유게임 대진표</title>
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="512x512" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DYB 자유게임">
+<meta name="theme-color" content="#2563EB">
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F1F3F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --red: #D92D20;
+    --red-bg: rgba(217, 45, 32, 0.12);
+    --r1: #2563EB;
+    --r2: #0F766E;
+    --r3: #7C3AED;
+    --r4: #E11D48;
+    --r5: #D97706;
+    --r6: #4F46E5;
+    --r1-soft: rgba(37, 99, 235, 0.13);
+    --r2-soft: rgba(15, 118, 110, 0.13);
+    --r3-soft: rgba(124, 58, 237, 0.13);
+    --r4-soft: rgba(225, 29, 72, 0.13);
+    --r5-soft: rgba(217, 119, 6, 0.14);
+    --r6-soft: rgba(79, 70, 229, 0.13);
+    --shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+    --radius-card: 18px;
+    --radius-sm: 10px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgba(255, 255, 255, 0.08);
+      --text: #F4F5F7;
+      --quiet: #B0B5C0;
+      --faint: #777D8A;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --red: #F87171;
+      --red-bg: rgba(248, 113, 113, 0.16);
+      --r1: #60A5FA;
+      --r2: #2DD4BF;
+      --r3: #A78BFA;
+      --r4: #FB7185;
+      --r5: #FBBF24;
+      --r6: #818CF8;
+      --r1-soft: rgba(96, 165, 250, 0.20);
+      --r2-soft: rgba(45, 212, 191, 0.20);
+      --r3-soft: rgba(167, 139, 250, 0.20);
+      --r4-soft: rgba(251, 113, 133, 0.20);
+      --r5-soft: rgba(251, 191, 36, 0.20);
+      --r6-soft: rgba(129, 140, 248, 0.20);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+  }
+
+  button, textarea {
+    font: inherit;
+    color: inherit;
+    appearance: none;
+    border: none;
+    background: none;
+    outline: none;
+  }
+
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 120ms ease-out, opacity 120ms ease-out, background-color 120ms ease-out;
+  }
+
+  button:active {
+    transform: scale(0.96);
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    width: 100%;
+    padding: 8px 10px calc(16px + env(safe-area-inset-bottom));
+    gap: 8px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 10px 14px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .brand .meta {
+    font-size: 12px;
+    color: var(--quiet);
+    font-weight: 500;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--fill);
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .btn.primary {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  .btn.danger {
+    background: var(--red-bg);
+    color: var(--red);
+  }
+
+  /* Inline reset confirm bar */
+  .confirm-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--red-bg);
+    color: var(--red);
+    border-radius: 14px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .confirm-bar.open {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  /* Main layout */
+  .workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  /* Sidebar (Roster) */
+  .roster-card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .roster-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .roster-title {
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .roster-count {
+    font-size: 12px;
+    color: var(--quiet);
+    font-weight: 600;
+  }
+
+  /* Target round selector (dynamic wrap) */
+  .target-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    background: var(--fill);
+    padding: 3px;
+    border-radius: 12px;
+  }
+
+  .target-btn {
+    flex: 1 1 56px;
+    min-height: 30px;
+    padding: 0 6px;
+    border-radius: 9px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--quiet);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .target-btn .t-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--rc, var(--r1));
+  }
+
+  .target-btn.active {
+    background: var(--rc, var(--r1));
+    color: #fff;
+  }
+  .target-btn.active .t-dot { background: #fff; }
+
+  .roster-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .roster-hint {
+    font-size: 11px;
+    color: var(--quiet);
+    line-height: 1.35;
+  }
+
+  .filter-toggle {
+    min-height: 26px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: var(--fill);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .filter-toggle.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  .player-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .player-pill {
+    min-height: 44px;
+    padding: 4px 4px;
+    border-radius: var(--radius-sm);
+    background: var(--fill);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.1;
+    overflow: hidden;
+    transition: transform 110ms ease-out, opacity 120ms ease-out, background-color 120ms ease-out;
+  }
+
+  .player-pill:active {
+    transform: scale(0.95);
+  }
+
+  .player-pill .pname {
+    font-size: 12.5px;
+    font-weight: 700;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .player-pill .pbadges {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    flex-wrap: nowrap;
+    min-height: 13px;
+    max-width: 100%;
+  }
+
+  .pbadge {
+    font-size: 9.5px;
+    font-weight: 800;
+    line-height: 1;
+    padding: 2px 3.5px;
+    border-radius: 4px;
+    color: #fff;
+    background: var(--rc, var(--r1));
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .pbadge.none {
+    background: transparent;
+    color: var(--faint);
+    font-weight: 500;
+    padding: 1px 0;
+  }
+
+  .player-pill.in-active-round {
+    opacity: 0.48;
+  }
+
+  .empty-roster {
+    grid-column: 1 / -1;
+    padding: 16px 8px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--quiet);
+    background: var(--fill);
+    border-radius: var(--radius-sm);
+  }
+
+  /* Rounds Area */
+  .rounds-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .rounds-top {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .round-card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    transition: box-shadow 160ms ease-out;
+  }
+
+  .round-card.active-round { box-shadow: inset 0 0 0 2px var(--rc, var(--r1)); }
+
+  .round-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    background: var(--card);
+    padding: 10px 0 8px;
+    border-bottom: 1px solid var(--line);
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+  }
+
+  .round-card.active-round .round-head {
+    box-shadow: inset 0 2px 0 var(--rc, var(--r1));
+  }
+
+  .round-title-group {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .round-badge {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    background: var(--rc, var(--r1));
+  }
+
+  .round-head h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .active-tag {
+    display: none;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    color: #fff;
+    background: var(--rc, var(--r1));
+  }
+  .round-card.active-round .active-tag { display: inline-block; }
+
+  .round-stat {
+    font-size: 12px;
+    color: var(--quiet);
+    font-weight: 600;
+  }
+
+  .round-mini-btn {
+    min-height: 28px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: var(--fill);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+
+  /* Matches grid */
+  .matches {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .match-row {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) 16px minmax(0, 1fr);
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .match-num {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--quiet);
+    text-align: center;
+  }
+
+  .team {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .vs {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--faint);
+    text-align: center;
+    user-select: none;
+  }
+
+  .slot {
+    min-height: 36px;
+    padding: 2px 5px;
+    border-radius: 9px;
+    background: var(--fill);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--faint);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: background-color 120ms ease-out, box-shadow 120ms ease-out, transform 120ms ease-out;
+  }
+
+  .slot.filled {
+    color: var(--text);
+    font-weight: 700;
+    background: var(--rc-soft, var(--r1-soft));
+  }
+
+  .slot.next-slot {
+    box-shadow: inset 0 0 0 1.5px var(--quiet);
+    color: var(--quiet);
+  }
+
+  .slot.drop-hover {
+    background: var(--key) !important;
+    color: var(--on-key) !important;
+    transform: scale(1.03);
+  }
+
+  .slot.dup-flash {
+    animation: shake 320ms ease-in-out;
+    box-shadow: 0 0 0 2px var(--red) !important;
+    background: var(--red-bg) !important;
+    color: var(--red) !important;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    50% { transform: translateX(4px); }
+    75% { transform: translateX(-3px); }
+  }
+
+  /* Quick action row: 공란 & 게스트 */
+  .quick-insert-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+
+  .blank-insert-btn, .guest-insert-btn {
+    width: 100%;
+    min-height: 30px;
+    border-radius: 9px;
+    font-size: 11.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .blank-insert-btn {
+    background: var(--fill);
+    border: 1.5px dashed var(--quiet);
+    color: var(--text);
+  }
+
+  .guest-insert-btn {
+    background: rgba(16, 185, 129, 0.14);
+    border: 1.5px dashed #059669;
+    color: #047857;
+  }
+  @media (prefers-color-scheme: dark) {
+    .guest-insert-btn {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: #10B981;
+      color: #6EE7B7;
+    }
+  }
+
+  .slot.guest-slot {
+    background: rgba(16, 185, 129, 0.14);
+    color: #047857;
+    font-weight: 700;
+  }
+  @media (prefers-color-scheme: dark) {
+    .slot.guest-slot {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6EE7B7;
+    }
+  }
+
+  /* Horizontal slide controls for wide view */
+  .carousel-controls {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .carousel-btn {
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--card);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .carousel-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .carousel-status {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+
+  /* Active target-slot banner when replacing a blank slot */
+  .target-slot-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: #FEF3C7;
+    color: #92400E;
+    border-radius: 10px;
+    padding: 6px 9px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  @media (prefers-color-scheme: dark) {
+    .target-slot-banner {
+      background: rgba(245, 158, 11, 0.22);
+      color: #FCD34D;
+    }
+  }
+  .target-slot-banner.show {
+    display: flex;
+  }
+  .target-slot-banner .mini-actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .target-slot-banner button {
+    padding: 3px 7px;
+    border-radius: 999px;
+    background: rgba(146, 64, 14, 0.14);
+    color: inherit;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  /* Blank slot styling */
+  .slot.blank-slot {
+    background: rgba(245, 158, 11, 0.14);
+    color: #B45309;
+    border: 1.5px dashed #D97706;
+    font-weight: 800;
+  }
+  @media (prefers-color-scheme: dark) {
+    .slot.blank-slot {
+      background: rgba(245, 158, 11, 0.16);
+      color: #FCD34D;
+      border-color: #F59E0B;
+    }
+  }
+
+  .slot.replacing-slot {
+    box-shadow: 0 0 0 2.5px #D97706 !important;
+    background: rgba(245, 158, 11, 0.28) !important;
+  }
+
+  /* Force wide layout: FIXED left roster (52 players visible) + RIGHT 2-round horizontal slide */
+  .wide-layout.app,
+  .wide-layout .app {
+    height: 100vh;
+    overflow: hidden;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+
+  .wide-layout .workspace {
+    display: grid;
+    grid-template-columns: clamp(276px, 28vw, 336px) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .wide-layout .roster-card {
+    position: relative;
+    top: auto;
+    height: 100%;
+    overflow: hidden;
+    padding: 8px;
+    gap: 5px;
+    border-radius: var(--radius-card);
+    box-shadow: none;
+    bottom: auto;
+    left: auto;
+    right: auto;
+    z-index: auto;
+  }
+
+  .wide-layout .roster-card .roster-body {
+    display: flex !important;
+    flex: 1;
+    min-height: 0;
+    gap: 5px !important;
+  }
+
+  .wide-layout .toggle-tray-btn {
+    display: none !important;
+  }
+
+  .wide-layout .player-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+    align-content: start;
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  .wide-layout .player-pill {
+    min-height: 36px;
+    padding: 2px 2px;
+    border-radius: 7px;
+    gap: 1px;
+  }
+
+  .wide-layout .player-pill .pname {
+    font-size: 11px;
+  }
+
+  .wide-layout .pbadge {
+    font-size: 8.5px;
+    padding: 1px 2.5px;
+  }
+
+  .wide-layout .rounds-wrap {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .wide-layout .carousel-controls {
+    display: flex;
+    flex-shrink: 0;
+  }
+
+  .wide-layout .rounds-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    flex: 1;
+    min-height: 0;
+    align-content: start;
+    padding-bottom: 12px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .wide-layout .round-card {
+    min-width: 0;
+    padding: 0 11px 11px;
+    gap: 7px;
+    height: max-content;
+  }
+
+  .wide-layout .round-head {
+    padding: 11px 11px 8px;
+    margin: 0 -11px;
+    box-shadow: none;
+  }
+
+  .wide-layout .round-card.active-round .round-head {
+    box-shadow: inset 0 2px 0 var(--rc, var(--r1)), inset 2px 0 0 var(--rc, var(--r1)), inset -2px 0 0 var(--rc, var(--r1));
+  }
+
+  .wide-layout .round-head h2 {
+    font-size: 15px;
+  }
+
+  .wide-layout .matches {
+    gap: 5px;
+  }
+
+  .wide-layout .match-row {
+    grid-template-columns: 24px minmax(0, 1fr) 14px minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .wide-layout .match-num {
+    font-size: 11.5px;
+  }
+
+  .wide-layout .vs {
+    font-size: 10px;
+  }
+
+  .wide-layout .team {
+    gap: 4px;
+  }
+
+  .wide-layout .slot {
+    min-height: 39px;
+    font-size: 12.5px;
+    padding: 3px 5px;
+    border-radius: 9px;
+  }
+
+  /* Tablet / Desktop auto breakpoint lowered to 700px (covers iPad Air 11" portrait 820px & landscape 1180px) */
+  @media (min-width: 700px) {
+    .app:not(.force-mobile) {
+      height: 100vh;
+      overflow: hidden;
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      gap: 8px;
+    }
+
+    .app:not(.force-mobile) .workspace {
+      display: grid;
+      grid-template-columns: clamp(276px, 28vw, 336px) minmax(0, 1fr);
+      align-items: stretch;
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .app:not(.force-mobile) .roster-card {
+      position: relative;
+      height: 100%;
+      overflow: hidden;
+      padding: 8px;
+      gap: 5px;
+    }
+
+    .app:not(.force-mobile) .roster-card .roster-body {
+      flex: 1;
+      min-height: 0;
+      gap: 5px !important;
+    }
+
+    .app:not(.force-mobile) .player-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 3px;
+      align-content: start;
+      overflow-y: auto;
+      min-height: 0;
+    }
+
+    .app:not(.force-mobile) .player-pill {
+      min-height: 36px;
+      padding: 2px 2px;
+      border-radius: 7px;
+      gap: 1px;
+    }
+
+    .app:not(.force-mobile) .player-pill .pname {
+      font-size: 11px;
+    }
+
+    .app:not(.force-mobile) .pbadge {
+      font-size: 8.5px;
+      padding: 1px 2.5px;
+    }
+
+    .app:not(.force-mobile) .rounds-wrap {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .app:not(.force-mobile) .carousel-controls {
+      display: flex;
+      flex-shrink: 0;
+    }
+
+    /* EXACTLY 2 games side-by-side, NO horizontal swipe (controlled cleanly by buttons!) */
+    .app:not(.force-mobile) .rounds-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      flex: 1;
+      min-height: 0;
+      align-content: start;
+      padding-bottom: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .app:not(.force-mobile) .round-card {
+      min-width: 0;
+      padding: 0 11px 11px;
+      gap: 7px;
+      height: max-content;
+    }
+
+    .app:not(.force-mobile) .round-head {
+      padding: 11px 11px 8px;
+      margin: 0 -11px;
+      box-shadow: none;
+    }
+
+    .app:not(.force-mobile) .round-card.active-round .round-head {
+      box-shadow: inset 0 2px 0 var(--rc, var(--r1)), inset 2px 0 0 var(--rc, var(--r1)), inset -2px 0 0 var(--rc, var(--r1));
+    }
+
+    .app:not(.force-mobile) .round-head h2 {
+      font-size: 15px;
+    }
+
+    .app:not(.force-mobile) .matches {
+      gap: 5px;
+    }
+
+    .app:not(.force-mobile) .match-row {
+      grid-template-columns: 24px minmax(0, 1fr) 14px minmax(0, 1fr);
+      gap: 4px;
+    }
+
+    .app:not(.force-mobile) .match-num {
+      font-size: 11.5px;
+    }
+
+    .app:not(.force-mobile) .vs {
+      font-size: 10px;
+    }
+
+    .app:not(.force-mobile) .team {
+      gap: 4px;
+    }
+
+    .app:not(.force-mobile) .slot {
+      min-height: 39px;
+      font-size: 12.5px;
+      padding: 3px 5px;
+      border-radius: 9px;
+    }
+  }
+
+  @media (min-width: 1120px) {
+    .app:not(.force-mobile) .player-pill {
+      min-height: 38px;
+    }
+    .app:not(.force-mobile) .slot {
+      min-height: 41px;
+      font-size: 13px;
+    }
+  }
+
+  /* Portrait / Phone sticky roster drawer */
+  @media (max-width: 699px) {
+    .app:not(.wide-layout) {
+      padding-bottom: calc(270px + env(safe-area-inset-bottom));
+    }
+
+    .app:not(.wide-layout) .rounds-grid-3 {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .app:not(.wide-layout) .roster-card {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.14);
+      padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+      max-height: 48vh;
+      overflow-y: auto;
+    }
+
+    .app:not(.wide-layout) .roster-card.collapsed {
+      max-height: none;
+      overflow: visible;
+    }
+
+    .app:not(.wide-layout) .roster-card.collapsed .roster-body {
+      display: none;
+    }
+
+    .app:not(.wide-layout) .player-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .app:not(.wide-layout) .player-pill {
+      min-height: 44px;
+    }
+
+    .app:not(.wide-layout) .slot {
+      min-height: 42px;
+      font-size: 13px;
+    }
+
+    .app:not(.wide-layout) .toggle-tray-btn {
+      display: inline-flex !important;
+    }
+  }
+
+  .force-mobile {
+    padding-bottom: calc(270px + env(safe-area-inset-bottom));
+  }
+  .force-mobile .rounds-grid-3 {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .force-mobile .roster-card {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.14);
+    padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+    max-height: 48vh;
+    overflow-y: auto;
+  }
+  .force-mobile .roster-card.collapsed {
+    max-height: none;
+    overflow: visible;
+  }
+  .force-mobile .roster-card.collapsed .roster-body {
+    display: none;
+  }
+  .force-mobile .toggle-tray-btn {
+    display: inline-flex !important;
+  }
+
+  .toggle-tray-btn {
+    display: none;
+    min-height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: var(--fill);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* Floating Drag Ghost (for optional slot-to-slot swap) */
+  .drag-ghost {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 1000;
+    pointer-events: none;
+    background: var(--key);
+    color: var(--on-key);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: var(--shadow);
+    transform: translate3d(-999px, -999px, 0);
+    white-space: nowrap;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    top: 16px;
+    z-index: 1100;
+    transform: translateX(-50%) translateY(-16px);
+    opacity: 0;
+    pointer-events: none;
+    background: var(--key);
+    color: var(--on-key);
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: var(--shadow);
+    white-space: nowrap;
+    max-width: calc(100vw - 24px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity 180ms ease-out, transform 180ms ease-out;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .toast.error {
+    background: var(--red);
+    color: #FFFFFF;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    background: rgba(0, 0, 0, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 520px;
+    background: var(--card);
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+
+  .modal h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  .modal p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--quiet);
+    line-height: 1.45;
+  }
+
+  .modal textarea {
+    width: 100%;
+    min-height: 190px;
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--fill);
+    font-size: 14px;
+    line-height: 1.5;
+    resize: vertical;
+  }
+
+  .modal textarea:focus {
+    box-shadow: 0 0 0 2px var(--key);
+  }
+
+  .modal-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .modal-right {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+  }
+</style>
+</head>
+<body>
+<div class="app" id="appRoot">
+  <header class="topbar">
+    <div class="brand">
+      <h1>DYB 자유게임 대진표</h1>
+      <span class="meta" id="headerMeta">출석 40명 · 저장 안 됨(당일용)</span>
+    </div>
+    <div class="actions">
+      <button class="btn" id="layoutToggleBtn" type="button">화면: 자동</button>
+      <button class="btn" id="addRoundBtn" type="button">+ 게임 추가</button>
+      <button class="btn primary" id="openRosterBtn" type="button">출석 명단 입력</button>
+      <button class="btn" id="openResetBtn" type="button">전체 초기화</button>
+    </div>
+  </header>
+
+  <div class="confirm-bar" id="resetBar">
+    <span>대진을 초기화할까요? (추가한 3번 이후 게임도 함께 사라져 1·2번만 남아요)</span>
+    <div class="actions">
+      <button class="btn" id="cancelResetBtn" type="button">취소</button>
+      <button class="btn danger" id="confirmResetGamesBtn" type="button">대진만 초기화</button>
+      <button class="btn danger" id="confirmResetAllBtn" type="button">명단까지 초기화</button>
+    </div>
+  </div>
+
+  <main class="workspace">
+    <!-- Roster Sidebar / Mobile Sticky Tray -->
+    <aside class="roster-card" id="rosterCard">
+      <div class="roster-head">
+        <div class="roster-title">
+          <span>출석 명단</span>
+          <span class="roster-count" id="rosterCount">5명 · ㄱㄴㄷ순</span>
+        </div>
+        <button class="toggle-tray-btn" id="toggleTrayBtn" type="button">접기</button>
+      </div>
+
+      <div class="roster-body" style="display:flex;flex-direction:column;gap:7px;">
+        <!-- Dynamic target round selector -->
+        <div class="target-bar" id="targetBar"></div>
+
+        <div class="roster-tools">
+          <span class="roster-hint">뱃지: <strong>1-3</strong> = 1번 3경기</span>
+          <button class="filter-toggle" id="hideAssignedBtn" type="button">미배정만 보기</button>
+        </div>
+
+        <div class="quick-insert-row">
+          <button class="blank-insert-btn" id="insertBlankBtn" type="button">+ 공란</button>
+          <button class="guest-insert-btn" id="insertGuestBtn" type="button">+ 게스트</button>
+        </div>
+
+        <div class="target-slot-banner" id="blankBanner">
+          <span id="blankBannerText">공란 선택됨 → 이름 탭</span>
+          <div class="mini-actions">
+            <button id="deleteBlankBtn" type="button">삭제</button>
+            <button id="cancelBlankBtn" type="button">취소</button>
+          </div>
+        </div>
+
+        <div class="player-grid" id="playerGrid"></div>
+
+        <div class="roster-hint">
+          이름 탭 → 4명 단위 자동 입력 · `공란` 탭 후 이름 탭으로 교체 · `+ 게스트`는 언제든 추가 가능!
+        </div>
+      </div>
+    </aside>
+
+    <!-- Dynamic rounds: starts with 1 & 2, add 3, 4, 5... with + 게임 추가 -->
+    <section class="rounds-wrap">
+      <div class="carousel-controls">
+        <button class="carousel-btn" id="slidePrevBtn" type="button">◀ 이전</button>
+        <span class="carousel-status" id="carouselStatus">1번 · 2번 자유게임</span>
+        <button class="carousel-btn" id="slideNextBtn" type="button">다음 ▶</button>
+      </div>
+      <div class="rounds-grid-3" id="roundsCarousel"></div>
+    </section>
+  </main>
+</div>
+
+<!-- Roster Input Modal -->
+<div class="modal-backdrop" id="rosterModal">
+  <div class="modal">
+    <h3>출석 인원 입력</h3>
+    <p>다음 카페 댓글이나 카톡 명단을 그대로 붙여 넣으세요. 줄바꿈·쉼표·띄어쓰기로 자동 분리되고, 앞 번호와 중복은 정리해서 <strong>ㄱㄴㄷ 순</strong>으로 정렬합니다.</p>
+    <textarea id="rosterInput" placeholder="예:&#10;삼득&#10;묘신&#10;꿉스&#10;태기&#10;매직"></textarea>
+    <div class="modal-row">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn" id="sample48Btn" type="button">예시 48명 채우기</button>
+        <button class="btn" id="clearInputBtn" type="button">지우기</button>
+      </div>
+      <div class="modal-right">
+        <button class="btn" id="closeModalBtn" type="button">취소</button>
+        <button class="btn primary" id="applyRosterBtn" type="button">적용하기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="drag-ghost" id="dragGhost"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const MAX_GAMES = 16;
+  const BLANK = '__BLANK__';
+  const GUEST = '__GUEST__';
+  const ROUND_COLORS = [
+    { c: 'var(--r1)', soft: 'var(--r1-soft)' },
+    { c: 'var(--r2)', soft: 'var(--r2-soft)' },
+    { c: 'var(--r3)', soft: 'var(--r3-soft)' },
+    { c: 'var(--r4)', soft: 'var(--r4-soft)' },
+    { c: 'var(--r5)', soft: 'var(--r5-soft)' },
+    { c: 'var(--r6)', soft: 'var(--r6-soft)' },
+  ];
+
+  function roundColor(r) {
+    return ROUND_COLORS[(r - 1) % ROUND_COLORS.length];
+  }
+
+  // Starts with ONLY 1 & 2 rounds! More added dynamically via + 게임 추가; reset brings back to [1, 2].
+  let roundCount = 2;
+  let viewStartRound = 1; // in wide mode, shows [viewStartRound, viewStartRound + 1] with NO horizontal swipe!
+  let players = [
+    '하하','자작','매직','땡보','위제트','우야','동수','무명','둘리','꿉스',
+    '군이','용뇽룡만','함군','산이','떼굴','솔희','리오','곰발','석현','만수',
+    '쿠루','나무','영민','애매','묘신','망그','두두','헤븐','천재','우디',
+    '막지','범탱','테디','태기','산도','가니','로만','명호',
+    '정윤','그린키퍼'
+  ].sort(koSort);
+  let targetRound = 1;
+  let targetSlot = null; // optional manual cursor: { round, game, slot }
+  let hideAssigned = false;
+
+  // boards[round][gameIndex][slotIndex] = playerName | BLANK | GUEST | null
+  let boards = {
+    1: makeEmptyRound(),
+    2: makeEmptyRound(),
+  };
+
+  function getRounds() {
+    return Array.from({ length: roundCount }, (_, i) => i + 1);
+  }
+
+  function makeEmptyRound() {
+    return Array.from({ length: MAX_GAMES }, () => [null, null, null, null]);
+  }
+
+  function koSort(a, b) {
+    return a.localeCompare(b, 'ko-KR');
+  }
+
+  function parseRoster(raw) {
+    const tokens = raw
+      .replace(/\r/g, '\n')
+      .split(/[\n,;\t]+/)
+      .map(line => {
+        let s = line.trim();
+        // Strip leading numbering like "39 ", "39.", "39)"
+        s = s.replace(/^\d+[\.\)\-:]?\s*/, '').trim();
+        // Strip "게스트" prefix/tag (e.g., "게스트 정윤(99.5점)" -> "정윤")
+        if (/^게스트[\s:\-]/i.test(s)) {
+          s = s.replace(/^게스트[\s:\-]+/i, '').trim();
+        }
+        // Strip trailing parenthetical scores/notes like "(99.5점)"
+        s = s.replace(/\s*\([^)]*\)\s*$/, '').trim();
+        return s;
+      })
+      .filter(s => s && !/^\d+$/.test(s));
+    return Array.from(new Set(tokens)).sort(koSort);
+  }
+
+  function getRoundPlayers(round) {
+    const map = new Map();
+    boards[round].forEach((slots, gIdx) => {
+      slots.forEach((name, sIdx) => {
+        if (name && name !== BLANK && name !== GUEST) map.set(name, { game: gIdx, slot: sIdx });
+      });
+    });
+    return map;
+  }
+
+  function findNextEmptySlot(round) {
+    if (targetSlot && targetSlot.round === round) {
+      const cur = boards[round][targetSlot.game][targetSlot.slot];
+      if (!cur || cur === BLANK) return { game: targetSlot.game, slot: targetSlot.slot };
+    }
+    const data = boards[round];
+    for (let g = 0; g < MAX_GAMES; g++) {
+      for (let s = 0; s < 4; s++) {
+        if (!data[g][s]) return { game: g, slot: s };
+      }
+    }
+    return null;
+  }
+
+  function isMatchFull(round, game) {
+    return boards[round][game].every(Boolean);
+  }
+
+  function isRoundBlankSelected() {
+    return targetSlot && boards[targetSlot.round][targetSlot.game][targetSlot.slot] === BLANK;
+  }
+
+  // Toast
+  let toastTimer = null;
+  const toastEl = document.getElementById('toast');
+  function showToast(msg, isError = false) {
+    toastEl.textContent = msg;
+    toastEl.className = 'toast show' + (isError ? ' error' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.className = 'toast';
+    }, 1800);
+  }
+
+  function flashSlot(round, game, slot) {
+    const el = document.querySelector(`.slot[data-round="${round}"][data-game="${game}"][data-slot="${slot}"]`);
+    if (!el) return;
+    el.classList.remove('dup-flash');
+    void el.offsetWidth;
+    el.classList.add('dup-flash');
+    setTimeout(() => el.classList.remove('dup-flash'), 400);
+  }
+
+  // Auto-assign on single click/tap (handles replacing selected BLANK or filling next empty slot)
+  function assignNext(name) {
+    const useRound = targetSlot ? targetSlot.round : targetRound;
+    const isBlankReplace = isRoundBlankSelected();
+
+    const rMap = getRoundPlayers(useRound);
+    const existing = rMap.get(name);
+    if (existing) {
+      showToast(`${name}님은 이미 ${useRound}번 ${existing.game + 1}경기에 있어요!`, true);
+      flashSlot(useRound, existing.game, existing.slot);
+      return;
+    }
+
+    const next = findNextEmptySlot(useRound);
+    if (!next) {
+      showToast(`${useRound}번 자유게임 16경기가 모두 찼어요!`, true);
+      return;
+    }
+
+    boards[useRound][next.game][next.slot] = name;
+    if (isBlankReplace) {
+      targetSlot = null;
+      showToast(`${useRound}번 ${next.game + 1}경기 공란에 ${name}님을 넣었어요.`);
+    } else {
+      // Advance cursor inside the same match first, then notify when 4 players complete the match
+      const filledCount = boards[useRound][next.game].filter(Boolean).length;
+      targetSlot = null;
+      if (filledCount === 4) {
+        showToast(`${useRound}번 ${next.game + 1}경기(4명) 완료! 다음 경기나 다른 게임으로 이동하세요.`);
+      }
+    }
+    renderAll();
+  }
+
+  function insertBlank() {
+    const next = findNextEmptySlot(targetRound);
+    if (!next) {
+      showToast(`${targetRound}번 자유게임 16경기가 모두 찼어요!`, true);
+      return;
+    }
+    boards[targetRound][next.game][next.slot] = BLANK;
+    targetSlot = null;
+    renderAll();
+    showToast(`${targetRound}번 ${next.game + 1}경기에 공란을 넣었어요.`);
+  }
+
+  function insertGuest() {
+    const useRound = targetSlot ? targetSlot.round : targetRound;
+    const next = findNextEmptySlot(useRound);
+    if (!next) {
+      showToast(`${useRound}번 자유게임 16경기가 모두 찼어요!`, true);
+      return;
+    }
+    boards[useRound][next.game][next.slot] = GUEST;
+    targetSlot = null;
+    renderAll();
+    showToast(`${useRound}번 ${next.game + 1}경기에 게스트를 넣었어요.`);
+  }
+
+  // Button-only round window controls (NO horizontal swipe/rubber-band!)
+  const roundsCarousel = document.getElementById('roundsCarousel');
+  const slidePrevBtn = document.getElementById('slidePrevBtn');
+  const slideNextBtn = document.getElementById('slideNextBtn');
+  const carouselStatus = document.getElementById('carouselStatus');
+
+  function isWideMode() {
+    if (appRoot && appRoot.classList.contains('wide-layout')) return true;
+    if (appRoot && appRoot.classList.contains('force-mobile')) return false;
+    return window.innerWidth >= 700;
+  }
+
+  function clampViewStart() {
+    const maxStart = Math.max(1, roundCount - 1);
+    viewStartRound = Math.max(1, Math.min(maxStart, viewStartRound));
+  }
+
+  function updateCarouselUI() {
+    clampViewStart();
+    if (slidePrevBtn) slidePrevBtn.disabled = viewStartRound <= 1;
+    if (slideNextBtn) slideNextBtn.disabled = viewStartRound >= Math.max(1, roundCount - 1);
+    if (carouselStatus) {
+      if (roundCount <= 2) {
+        carouselStatus.textContent = '1번 · 2번 자유게임';
+      } else {
+        carouselStatus.textContent = `${viewStartRound}번 · ${viewStartRound + 1}번 보는 중 (총 ${roundCount}개)`;
+      }
+    }
+  }
+
+  function ensureRoundVisible(r) {
+    if (r < viewStartRound) viewStartRound = r;
+    else if (r > viewStartRound + 1) viewStartRound = r - 1;
+    clampViewStart();
+  }
+
+  if (slidePrevBtn) {
+    slidePrevBtn.addEventListener('click', () => {
+      if (viewStartRound > 1) {
+        viewStartRound -= 1;
+        renderAll();
+      }
+    });
+  }
+  if (slideNextBtn) {
+    slideNextBtn.addEventListener('click', () => {
+      if (viewStartRound < Math.max(1, roundCount - 1)) {
+        viewStartRound += 1;
+        renderAll();
+      }
+    });
+  }
+
+  // Add new game round (3, 4, 5...)
+  document.getElementById('addRoundBtn').addEventListener('click', () => {
+    roundCount += 1;
+    boards[roundCount] = makeEmptyRound();
+    targetRound = roundCount;
+    targetSlot = null;
+    ensureRoundVisible(roundCount);
+    renderAll();
+    showToast(`${roundCount}번 자유게임을 추가했어요!`);
+  });
+
+  // Set target round freely at any time
+  function setTargetRound(r) {
+    targetRound = r;
+    if (targetSlot && targetSlot.round !== r) {
+      targetSlot = null;
+    }
+    ensureRoundVisible(r);
+    renderAll();
+  }
+
+  // Render
+  const playerGrid = document.getElementById('playerGrid');
+  const targetBar = document.getElementById('targetBar');
+  const rosterCount = document.getElementById('rosterCount');
+  const headerMeta = document.getElementById('headerMeta');
+  const blankBanner = document.getElementById('blankBanner');
+  const blankBannerText = document.getElementById('blankBannerText');
+
+  function renderAll() {
+    renderTargetBar();
+    renderRoster();
+    renderRoundsContainer();
+    headerMeta.textContent = `출석 ${players.length}명 · 게임 ${roundCount}개 · 저장 안 됨`;
+    rosterCount.textContent = `${players.length}명 · ㄱㄴㄷ순`;
+
+    if (isRoundBlankSelected()) {
+      blankBanner.classList.add('show');
+      blankBannerText.textContent = `${targetSlot.round}번 ${targetSlot.game + 1}경기 공란 → 이름 탭`;
+    } else {
+      blankBanner.classList.remove('show');
+    }
+    setTimeout(updateCarouselUI, 20);
+  }
+
+  function renderTargetBar() {
+    targetBar.innerHTML = getRounds().map(r => {
+      const col = roundColor(r);
+      return `<button class="target-btn${targetRound === r ? ' active' : ''}" data-target="${r}" style="--rc:${col.c}" type="button"><span class="t-dot"></span>${r}번 입력</button>`;
+    }).join('');
+  }
+
+  function renderRoster() {
+    const rounds = getRounds();
+    const rMaps = {};
+    rounds.forEach(r => { rMaps[r] = getRoundPlayers(r); });
+
+    const filtered = hideAssigned
+      ? players.filter(p => !rMaps[targetRound].has(p))
+      : players;
+
+    if (players.length === 0) {
+      playerGrid.innerHTML = `<div class="empty-roster">상단 '출석 명단 입력'을 눌러 명단을 붙여 넣으세요.</div>`;
+      return;
+    }
+
+    if (filtered.length === 0) {
+      playerGrid.innerHTML = `<div class="empty-roster">${targetRound}번 자유게임에 모든 출석 인원이 배정됐어요!</div>`;
+      return;
+    }
+
+    playerGrid.innerHTML = filtered.map(name => {
+      const inTarget = rMaps[targetRound].has(name);
+      const badges = [];
+      rounds.forEach(r => {
+        const entry = rMaps[r].get(name);
+        if (entry) {
+          const col = roundColor(r);
+          badges.push(`<span class="pbadge" style="--rc:${col.c}">${r}-${entry.game + 1}</span>`);
+        }
+      });
+
+      return `
+        <button type="button" class="player-pill${inTarget ? ' in-active-round' : ''}" data-player="${escapeAttr(name)}">
+          <span class="pname">${escapeHtml(name)}</span>
+          <span class="pbadges">${badges.length ? badges.join('') : '<span class="pbadge none">-</span>'}</span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  function renderRoundsContainer() {
+    clampViewStart();
+    const prevScrollTop = roundsCarousel.scrollTop;
+    const visibleRounds = isWideMode()
+      ? [viewStartRound, Math.min(roundCount, viewStartRound + 1)].filter((v, i, a) => a.indexOf(v) === i)
+      : getRounds();
+    roundsCarousel.innerHTML = visibleRounds.map(round => {
+      const col = roundColor(round);
+      const data = boards[round];
+      const nextSlot = round === targetRound ? findNextEmptySlot(round) : null;
+      let filledGames = 0;
+      let filledPlayers = 0;
+
+      const matchesHtml = data.map((slots, gIdx) => {
+        const count = slots.filter(Boolean).length;
+        if (count > 0) filledGames++;
+        filledPlayers += slots.filter(x => x && x !== BLANK).length;
+        return `
+          <div class="match-row">
+            <div class="match-num">${gIdx + 1}</div>
+            <div class="team">
+              ${slotHtml(round, gIdx, 0, slots[0], nextSlot)}
+              ${slotHtml(round, gIdx, 1, slots[1], nextSlot)}
+            </div>
+            <div class="vs">v</div>
+            <div class="team">
+              ${slotHtml(round, gIdx, 2, slots[2], nextSlot)}
+              ${slotHtml(round, gIdx, 3, slots[3], nextSlot)}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="round-card${targetRound === round ? ' active-round' : ''}" data-round="${round}" id="roundCard-${round}" style="--rc:${col.c};--rc-soft:${col.soft}">
+          <div class="round-head" data-select-round="${round}">
+            <div class="round-title-group">
+              <span class="round-badge"></span>
+              <h2>${round}번 자유게임</h2>
+              <span class="active-tag">입력 중</span>
+              <span class="round-stat">${filledGames}/16 · ${filledPlayers}명</span>
+            </div>
+            <button class="round-mini-btn" data-clear-round="${round}" type="button">비우기</button>
+          </div>
+          <div class="matches">${matchesHtml}</div>
+        </div>
+      `;
+    }).join('');
+    roundsCarousel.scrollTop = prevScrollTop;
+  }
+
+  function slotHtml(round, game, slot, name, nextSlot) {
+    const isReplacing = targetSlot && targetSlot.round === round && targetSlot.game === game && targetSlot.slot === slot;
+    if (name === BLANK) {
+      return `<div class="slot blank-slot${isReplacing ? ' replacing-slot' : ''}" data-round="${round}" data-game="${game}" data-slot="${slot}" data-blank="1">공란</div>`;
+    }
+    if (name === GUEST) {
+      return `<div class="slot guest-slot" data-round="${round}" data-game="${game}" data-slot="${slot}" data-guest="1">게스트</div>`;
+    }
+    if (name) {
+      return `<div class="slot filled" data-round="${round}" data-game="${game}" data-slot="${slot}" data-player="${escapeAttr(name)}">${escapeHtml(name)}</div>`;
+    }
+    const isNext = nextSlot && nextSlot.game === game && nextSlot.slot === slot;
+    return `<div class="slot${isNext ? ' next-slot' : ''}" data-round="${round}" data-game="${game}" data-slot="${slot}">${isNext ? '다음' : ''}</div>`;
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
+  function escapeAttr(s) {
+    return escapeHtml(s);
+  }
+
+  // Click player pill -> immediately add to next empty slot in active round
+  playerGrid.addEventListener('click', e => {
+    const pill = e.target.closest('.player-pill');
+    if (!pill || !pill.dataset.player) return;
+    assignNext(pill.dataset.player);
+  });
+
+  // Target round buttons
+  document.getElementById('targetBar').addEventListener('click', e => {
+    const btn = e.target.closest('.target-btn');
+    if (!btn) return;
+    setTargetRound(Number(btn.dataset.target));
+  });
+
+  // Delegated click handlers inside dynamic rounds container
+  roundsCarousel.addEventListener('click', e => {
+    const clearBtn = e.target.closest('[data-clear-round]');
+    if (clearBtn) {
+      e.stopPropagation();
+      const r = Number(clearBtn.dataset.clearRound);
+      boards[r] = makeEmptyRound();
+      if (targetSlot && targetSlot.round === r) targetSlot = null;
+      renderAll();
+      showToast(`${r}번 자유게임 대진을 비웠어요.`);
+      return;
+    }
+    if (e.target.closest('.slot')) return;
+    const card = e.target.closest('.round-card');
+    if (card) {
+      const r = Number(card.dataset.round);
+      if (r !== targetRound) setTargetRound(r);
+    }
+  });
+
+  // Insert blank & guest buttons + blank replace controls
+  document.getElementById('insertBlankBtn').addEventListener('click', insertBlank);
+  document.getElementById('insertGuestBtn').addEventListener('click', insertGuest);
+  document.getElementById('cancelBlankBtn').addEventListener('click', () => {
+    targetSlot = null;
+    renderAll();
+  });
+  document.getElementById('deleteBlankBtn').addEventListener('click', () => {
+    if (isRoundBlankSelected()) {
+      boards[targetSlot.round][targetSlot.game][targetSlot.slot] = null;
+      targetSlot = null;
+      renderAll();
+    }
+  });
+
+  // Toggle hide already-assigned in active round
+  const hideAssignedBtn = document.getElementById('hideAssignedBtn');
+  hideAssignedBtn.addEventListener('click', () => {
+    hideAssigned = !hideAssigned;
+    hideAssignedBtn.classList.toggle('active', hideAssigned);
+    renderRoster();
+  });
+
+  // Slot interactions: tap filled slot to remove, or drag between slots to swap/move
+  const ghost = document.getElementById('dragGhost');
+  let dragState = null;
+  let lastHoverSlot = null;
+
+  function moveOrSwap(src, dst) {
+    const srcName = boards[src.round][src.game][src.slot];
+    if (!srcName) return;
+    if (src.round === dst.round && src.game === dst.game && src.slot === dst.slot) return;
+    const dstName = boards[dst.round][dst.game][dst.slot];
+
+    if (src.round !== dst.round) {
+      if (srcName !== BLANK && srcName !== GUEST) {
+        const dstMap = getRoundPlayers(dst.round);
+        if (dstMap.has(srcName)) {
+          const ex = dstMap.get(srcName);
+          showToast(`${dst.round}번 ${ex.game + 1}경기에 이미 있는 인원이에요!`, true);
+          flashSlot(dst.round, ex.game, ex.slot);
+          return;
+        }
+      }
+      if (dstName && dstName !== BLANK && dstName !== GUEST) {
+        const srcMap = getRoundPlayers(src.round);
+        if (srcMap.has(dstName)) {
+          const ex = srcMap.get(dstName);
+          showToast(`${src.round}번 ${ex.game + 1}경기에 이미 있는 인원이에요!`, true);
+          flashSlot(src.round, ex.game, ex.slot);
+          return;
+        }
+      }
+    }
+    boards[dst.round][dst.game][dst.slot] = srcName;
+    boards[src.round][src.game][src.slot] = dstName || null;
+    targetSlot = null;
+    renderAll();
+  }
+
+  document.addEventListener('pointerdown', e => {
+    const slot = e.target.closest('.slot');
+    if (!slot) return;
+    const round = Number(slot.dataset.round);
+    const game = Number(slot.dataset.game);
+    const slotIdx = Number(slot.dataset.slot);
+    const name = boards[round][game][slotIdx];
+    dragState = {
+      name,
+      round,
+      game,
+      slot: slotIdx,
+      el: slot,
+      startX: e.clientX,
+      startY: e.clientY,
+      active: false,
+      pointerId: e.pointerId,
+    };
+  });
+
+  document.addEventListener('pointermove', e => {
+    if (!dragState || e.pointerId !== dragState.pointerId || !dragState.name) return;
+    const dx = e.clientX - dragState.startX;
+    const dy = e.clientY - dragState.startY;
+    if (!dragState.active && Math.hypot(dx, dy) > 7) {
+      dragState.active = true;
+      ghost.textContent = dragState.name === BLANK ? '공란' : (dragState.name === GUEST ? '게스트' : dragState.name);
+      dragState.el.style.opacity = '0.3';
+    }
+    if (dragState.active) {
+      e.preventDefault();
+      ghost.style.transform = `translate3d(${e.clientX - ghost.offsetWidth / 2}px, ${e.clientY - 46}px, 0)`;
+      const under = document.elementFromPoint(e.clientX, e.clientY);
+      const targetSlotEl = under ? under.closest('.slot') : null;
+      if (lastHoverSlot && lastHoverSlot !== targetSlotEl) lastHoverSlot.classList.remove('drop-hover');
+      if (targetSlotEl) targetSlotEl.classList.add('drop-hover');
+      lastHoverSlot = targetSlotEl;
+    }
+  }, { passive: false });
+
+  function finishPointer(e, cancelled) {
+    if (!dragState || e.pointerId !== dragState.pointerId) return;
+    const ds = dragState;
+    dragState = null;
+    if (lastHoverSlot) {
+      lastHoverSlot.classList.remove('drop-hover');
+      lastHoverSlot = null;
+    }
+    ghost.style.transform = 'translate3d(-999px, -999px, 0)';
+    ds.el.style.opacity = '';
+    if (cancelled) return;
+
+    if (ds.active) {
+      const under = document.elementFromPoint(e.clientX, e.clientY);
+      const targetSlotEl = under ? under.closest('.slot') : null;
+      if (targetSlotEl) {
+        moveOrSwap(
+          { round: ds.round, game: ds.game, slot: ds.slot },
+          { round: Number(targetSlotEl.dataset.round), game: Number(targetSlotEl.dataset.game), slot: Number(targetSlotEl.dataset.slot) }
+        );
+      }
+      return;
+    }
+
+    // Short tap behavior:
+    // 1) Empty slot -> jump cursor directly to this round/match/slot!
+    if (!ds.name) {
+      targetRound = ds.round;
+      targetSlot = { round: ds.round, game: ds.game, slot: ds.slot };
+      document.querySelectorAll('.target-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.target) === ds.round);
+      });
+      ROUNDS.forEach(num => {
+        document.getElementById(`roundCard-${num}`).classList.toggle('active-round', num === ds.round);
+      });
+      renderAll();
+      return;
+    }
+
+    // 2) BLANK slot -> toggle select so next player tap fills it!
+    if (ds.name === BLANK) {
+      if (isRoundBlankSelected() && targetSlot.round === ds.round && targetSlot.game === ds.game && targetSlot.slot === ds.slot) {
+        // second tap removes blank
+        boards[ds.round][ds.game][ds.slot] = null;
+        targetSlot = null;
+      } else {
+        targetRound = ds.round;
+        targetSlot = { round: ds.round, game: ds.game, slot: ds.slot };
+        document.querySelectorAll('.target-btn').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.target) === ds.round);
+        });
+        ROUNDS.forEach(num => {
+          document.getElementById(`roundCard-${num}`).classList.toggle('active-round', num === ds.round);
+        });
+        showToast('넣을 사람 이름을 탭하면 공란이 바뀝니다! (한 번 더 탭하면 삭제)');
+      }
+      renderAll();
+      return;
+    }
+
+    // 3) Regular filled slot -> remove player
+    boards[ds.round][ds.game][ds.slot] = null;
+    if (targetSlot && targetSlot.round === ds.round && targetSlot.game === ds.game && targetSlot.slot === ds.slot) {
+      targetSlot = null;
+    }
+    renderAll();
+  }
+
+  document.addEventListener('pointerup', e => finishPointer(e, false));
+  document.addEventListener('pointercancel', e => finishPointer(e, true));
+
+  // Reset inline confirm: brings rounds back to ONLY [1, 2]!
+  const resetBar = document.getElementById('resetBar');
+  document.getElementById('openResetBtn').addEventListener('click', () => {
+    resetBar.classList.toggle('open');
+  });
+  document.getElementById('cancelResetBtn').addEventListener('click', () => {
+    resetBar.classList.remove('open');
+  });
+  document.getElementById('confirmResetGamesBtn').addEventListener('click', () => {
+    roundCount = 2;
+    viewStartRound = 1;
+    targetRound = 1;
+    targetSlot = null;
+    boards = { 1: makeEmptyRound(), 2: makeEmptyRound() };
+    resetBar.classList.remove('open');
+    renderAll();
+    roundsCarousel.scrollTop = 0;
+    showToast('초기화 완료! 1·2번 자유게임만 남겼어요.');
+  });
+  document.getElementById('confirmResetAllBtn').addEventListener('click', () => {
+    players = [];
+    roundCount = 2;
+    viewStartRound = 1;
+    targetRound = 1;
+    targetSlot = null;
+    boards = { 1: makeEmptyRound(), 2: makeEmptyRound() };
+    resetBar.classList.remove('open');
+    renderAll();
+    roundsCarousel.scrollTop = 0;
+    showToast('명단과 대진을 모두 초기화했어요.');
+  });
+
+  // Layout mode toggle: auto -> wide (tablet horizontal) -> mobile (vertical)
+  const appRoot = document.getElementById('appRoot');
+  const layoutToggleBtn = document.getElementById('layoutToggleBtn');
+  const layoutModes = [
+    { key: 'auto', label: '화면: 자동' },
+    { key: 'wide', label: '화면: 가로' },
+    { key: 'mobile', label: '화면: 세로' },
+  ];
+  let layoutIdx = 0;
+  layoutToggleBtn.addEventListener('click', () => {
+    layoutIdx = (layoutIdx + 1) % layoutModes.length;
+    const mode = layoutModes[layoutIdx];
+    layoutToggleBtn.textContent = mode.label;
+    appRoot.classList.remove('wide-layout', 'force-mobile');
+    if (mode.key === 'wide') appRoot.classList.add('wide-layout');
+    if (mode.key === 'mobile') appRoot.classList.add('force-mobile');
+    renderAll();
+  });
+
+  window.addEventListener('resize', () => {
+    renderRoundsContainer();
+    updateCarouselUI();
+  });
+
+  // Mobile tray toggle
+  const rosterCard = document.getElementById('rosterCard');
+  const toggleTrayBtn = document.getElementById('toggleTrayBtn');
+  toggleTrayBtn.addEventListener('click', () => {
+    const collapsed = rosterCard.classList.toggle('collapsed');
+    toggleTrayBtn.textContent = collapsed ? '명단 펼치기' : '접기';
+  });
+
+  // Roster modal
+  const rosterModal = document.getElementById('rosterModal');
+  const rosterInput = document.getElementById('rosterInput');
+  document.getElementById('openRosterBtn').addEventListener('click', () => {
+    rosterInput.value = players.join('\n');
+    rosterModal.classList.add('open');
+    setTimeout(() => rosterInput.focus(), 60);
+  });
+  document.getElementById('closeModalBtn').addEventListener('click', () => {
+    rosterModal.classList.remove('open');
+  });
+  rosterModal.addEventListener('click', e => {
+    if (e.target === rosterModal) rosterModal.classList.remove('open');
+  });
+  document.getElementById('clearInputBtn').addEventListener('click', () => {
+    rosterInput.value = '';
+    rosterInput.focus();
+  });
+  document.getElementById('sample48Btn').addEventListener('click', () => {
+    const base = ['꿉스', '매직', '묘신', '삼득', '태기'];
+    const extras = [
+      '가람','강산','겨울','구름','나래','노을','다온','달빛','도담','두리',
+      '라온','루나','마루','맑음','미소','바다','별빛','보라','빛나','산들',
+      '새벽','서윤','소리','솔잎','시온','아라','여름','연두','온유','우주',
+      '유리','윤슬','은하','자람','재희','지후','찬솔','초록','탄탄','파랑',
+      '푸름','하늘','한결'
+    ];
+    rosterInput.value = [...base, ...extras].sort(koSort).join('\n');
+  });
+  document.getElementById('applyRosterBtn').addEventListener('click', () => {
+    const parsed = parseRoster(rosterInput.value);
+    players = parsed;
+    const allowed = new Set(players);
+    getRounds().forEach(r => {
+      boards[r].forEach((slots, gIdx) => {
+        slots.forEach((name, sIdx) => {
+          if (name && name !== BLANK && name !== GUEST && !allowed.has(name)) boards[r][gIdx][sIdx] = null;
+        });
+      });
+    });
+    rosterModal.classList.remove('open');
+    renderAll();
+    showToast(`출석 ${players.length}명을 ㄱㄴㄷ 순으로 정리했어요.`);
+  });
+
+  renderAll();
+  setTimeout(updateCarouselUI, 60);
+})();
+</script>
+</body>
+</html>
