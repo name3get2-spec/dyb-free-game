@@ -1689,25 +1689,24 @@
   @media (max-width: 699px), (orientation: portrait) {
     .app:not(.wide-layout) .rounds-wrap,
     .app:not(.wide-layout) .rounds-carousel,
-    .app:not(.wide-layout) .rounds-grid-3,
-    .app:not(.wide-layout) .round-card {
+    .app:not(.wide-layout) .rounds-grid-3 {
       overflow: visible !important;
       height: auto !important;
       max-height: none !important;
+    }
+    .app:not(.wide-layout) .round-card {
+      position: relative !important;
+      overflow: clip !important;
     }
     .app:not(.wide-layout) .round-head {
       position: sticky !important;
       top: 64px !important;
       z-index: 35 !important;
-      border-radius: 14px 14px 0 0 !important;
+      margin: 0 !important;
+      padding: 12px 14px !important;
+      background: var(--card) !important;
+      border-radius: 16px 16px 0 0 !important;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08) !important;
-    }
-    .app:not(.wide-layout) .matches {
-      overflow: visible !important;
-      max-height: none !important;
-    }
-    .app:not(.wide-layout) .round-card {
-      position: relative !important;
     }
     .app:not(.wide-layout) {
       overflow-y: visible !important;

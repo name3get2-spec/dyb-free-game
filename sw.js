@@ -1,5 +1,5 @@
 /* DYB 자유게임 대진표 — 오프라인 실행 지원 Service Worker */
-const CACHE_NAME = 'dyb-free-game-v2';
+const CACHE_NAME = 'dyb-free-game-v3';
 const ASSETS = [
   './',
   './index.html',
