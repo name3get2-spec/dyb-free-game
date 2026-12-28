@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>DYB 자유게임 대진표</title>
+<title>DYB 대진표</title>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="icon.png">
@@ -80,7 +80,7 @@
     font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     font-variant-numeric: tabular-nums;
     word-break: keep-all;
-    overflow-x: hidden;
+    overflow-x: clip;
     overscroll-behavior: contain;
   }
 
@@ -999,6 +999,28 @@
     }
   }
 
+  /* Portrait (phone OR iPad portrait!): 1 free game fills 100% width BIG & BOLD! */
+  @media (orientation: portrait), (max-width: 699px) {
+    .app:not(.wide-layout) .rounds-grid-3 {
+      display: grid !important;
+      grid-template-columns: 1fr !important;
+      width: 100% !important;
+      gap: 10px;
+    }
+    .app:not(.wide-layout) .round-card {
+      width: 100% !important;
+      max-width: none !important;
+    }
+    .app:not(.wide-layout) .round-head h2 {
+      font-size: 18px !important;
+    }
+    .app:not(.wide-layout) .slot {
+      min-height: 48px !important;
+      font-size: 16px !important;
+      font-weight: 800 !important;
+    }
+  }
+
   /* Portrait / Phone sticky roster drawer */
   @media (max-width: 699px) {
     .app:not(.wide-layout) {
@@ -1217,9 +1239,598 @@
     margin-left: auto;
   }
 </style>
+
+<style id="regular-style">
+  /* ALWAYS pinned at the very top of screen! */
+  .main-tabs-wrap {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 120;
+    padding: 8px 10px 6px;
+    background: var(--ground);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+  }
+  .main-tabs {
+    display: flex;
+    gap: 6px;
+    background: var(--card);
+    border-radius: 16px;
+    padding: 5px;
+  }
+  .main-tab {
+    flex: 1;
+    min-height: 42px;
+    border-radius: 12px;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--quiet);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .main-tab.active { background: #16304B; color: #FFFFFF; }
+  @media (prefers-color-scheme: dark) {
+    .main-tab.active { background: #2563EB; color: #FFFFFF; }
+  }
+  .tab-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.2);
+  }
+  .main-tab:not(.active) .tab-badge { background: var(--fill); color: var(--quiet); }
+
+  /* Add top clearance for fixed tab bar on BOTH views! */
+  #appRoot { padding-top: 72px !important; }
+  #regularView {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    padding: 72px 10px calc(28px + env(safe-area-inset-bottom));
+    width: 100%;
+  }
+  #regularView.active { display: flex; }
+  #appRoot.hidden-by-tab { display: none !important; }
+
+  .reg-topbar {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .reg-brand { display: flex; flex-direction: column; gap: 2px; }
+  .reg-brand h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+  .reg-brand .reg-meta { font-size: 12.5px; color: var(--quiet); font-weight: 600; }
+  .reg-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  .reg-btn {
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--fill);
+    font-size: 12.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .reg-btn.primary { background: #16304B; color: #FFFFFF; }
+  .reg-btn.court1 { background: #FEF3C7; color: #92400E; }
+  @media (prefers-color-scheme: dark) {
+    .reg-btn.primary { background: #2563EB; }
+    .reg-btn.court1 { background: rgba(245, 158, 11, 0.22); color: #FCD34D; }
+  }
+
+  .reg-status-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: var(--card);
+    border-radius: 14px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .reg-round-pills { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .reg-rpill {
+    min-height: 32px;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--quiet);
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .reg-rpill.active { background: #0F766E; color: #FFFFFF; }
+
+  .reg-rounds-list { display: flex; flex-direction: column; gap: 14px; }
+  .reg-round-box {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    scroll-margin-top: 74px;
+  }
+  .reg-round-header {
+    background: #16304B;
+    color: #FFFFFF;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .reg-round-header .r-title { font-size: 16px; font-weight: 800; }
+  .reg-round-header .r-sub { font-size: 12.5px; opacity: 0.9; font-weight: 600; }
+
+  .reg-waves-wrap { display: flex; flex-direction: column; gap: 10px; padding: 10px 12px 14px; }
+  .reg-wave-label {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--quiet);
+    padding: 2px 4px 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .reg-wave-dot {
+    width: 7px; height: 7px; border-radius: 999px; background: #0F766E; display: inline-block;
+  }
+
+  /* Portrait: 2 games per row | Landscape (wide): 4 games per row (1 full wave!) */
+  .reg-matches-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (min-width: 900px) and (orientation: landscape), (min-width: 1024px) {
+    .reg-matches-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+
+  .reg-match-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--fill);
+    border: 2.5px solid transparent;
+    border-radius: 14px;
+    padding: 10px 11px;
+    transition: border-color 140ms ease, background 140ms ease;
+  }
+  .reg-match-row.is-court1:not(.is-done):not(.is-locked) {
+    border-color: #F59E0B;
+    background: #FFFBEB;
+  }
+  .reg-match-row.is-done {
+    border-color: #0F766E;
+    background: rgba(15, 118, 110, 0.08);
+  }
+  .reg-match-row.is-locked {
+    border-color: #16304B;
+    background: rgba(22, 48, 75, 0.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    .reg-match-row.is-court1:not(.is-done):not(.is-locked) { background: rgba(245, 158, 11, 0.14); border-color: #F59E0B; }
+    .reg-match-row.is-done { border-color: #2DD4BF; background: rgba(45, 212, 191, 0.12); }
+    .reg-match-row.is-locked { border-color: #60A5FA; background: rgba(96, 165, 250, 0.14); }
+  }
+
+  /* Top row inside card: seed + court picker (left) | 완료/확정 buttons (right) */
+  .mr-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .mr-left { display: flex; align-items: center; gap: 5px; }
+  .mr-seed { font-size: 12px; font-weight: 800; color: var(--quiet); min-width: 24px; }
+  .court-pick-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--card);
+    padding: 2px;
+    border-radius: 9px;
+  }
+  .cp-btn {
+    min-width: 30px;
+    min-height: 29px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--quiet);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cp-btn.selected { background: #2563EB; color: #FFFFFF; }
+  .cp-btn.fixed-c1 {
+    background: #F59E0B;
+    color: #FFFFFF;
+    min-width: 56px;
+    padding: 0 7px;
+    font-size: 12px;
+    cursor: default;
+  }
+  .cp-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .cp-btn.fixed-c1:disabled, .cp-btn.selected:disabled { opacity: 0.95; }
+
+  .mr-right { display: flex; align-items: center; gap: 4px; }
+  .mr-act-btn {
+    min-height: 31px;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--card);
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .mr-act-btn.done-on { background: #0F766E; color: #FFFFFF; }
+  .mr-act-btn.confirm-btn { background: #16304B; color: #FFFFFF; }
+  .mr-act-btn.locked-btn { background: #16304B; color: #FCD34D; }
+  @media (prefers-color-scheme: dark) {
+    .mr-act-btn.confirm-btn { background: #2563EB; }
+    .mr-act-btn.locked-btn { background: #1E3A8A; color: #FDE68A; }
+  }
+
+  /* Bottom row inside card: BIGGER crystal-clear player nicknames (zero clipping!) */
+  .mr-players {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    padding: 4px 0 2px;
+  }
+  .mr-team {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    min-width: 0;
+  }
+  .mc-player {
+    padding: 5px 6px;
+    border-radius: 9px;
+    background: var(--card);
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .reg-match-row:not(.is-locked) .mc-player:hover {
+    background: rgba(37,99,235,0.14);
+    color: #2563EB;
+  }
+  .mr-sep { display: none; }
+  .mr-vs { font-size: 12px; font-weight: 900; color: #0F766E; flex-shrink: 0; }
+  .reg-match-row.is-court1 .mr-vs { color: #B45309; }
+
+  /* Modals */
+  .reg-modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .reg-modal-bg.open { display: flex; }
+  .reg-modal {
+    background: var(--card);
+    color: var(--text);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .reg-modal-head {
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(128,128,128,0.18);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .reg-modal-body {
+    padding: 14px 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .reg-modal-foot {
+    padding: 12px 16px;
+    border-top: 1px solid rgba(128,128,128,0.18);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .reg-textarea {
+    width: 100%;
+    min-height: 190px;
+    border-radius: 12px;
+    background: var(--fill);
+    padding: 11px;
+    font-size: 13px;
+    line-height: 1.5;
+    resize: vertical;
+  }
+  .reg-input {
+    width: 100%;
+    min-height: 40px;
+    border-radius: 12px;
+    background: var(--fill);
+    padding: 0 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    border: none;
+    outline: none;
+  }
+  .reg-chip-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .reg-chip {
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--fill);
+    font-size: 12.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .reg-chip.gold { background: #FEF3C7; color: #92400E; }
+  .reg-chip.pick:hover { background: #2563EB; color: #FFFFFF; }
+
+  /* 🎤 인사말 tab — hidden unless active! */
+  #scriptView {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    padding: 72px 12px calc(28px + env(safe-area-inset-bottom));
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  #scriptView.active { display: flex; }
+  .script-card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+  }
+  .script-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .script-head h2 { margin: 0; font-size: 18px; font-weight: 800; }
+  .script-textarea {
+    width: 100%;
+    min-height: 60vh;
+    border-radius: 14px;
+    background: var(--fill);
+    color: var(--text);
+    padding: 16px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.65;
+    resize: vertical;
+    border: none;
+    outline: none;
+    font-family: inherit;
+  }
+  .roster-body {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .roster-card.collapsed .roster-body {
+    display: none !important;
+  }
+  .toggle-tray-btn {
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: #16304B;
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+  @media (max-width: 699px) {
+    .app:not(.wide-layout) .roster-card {
+      max-height: 44vh;
+    }
+    .app:not(.wide-layout) .roster-card.collapsed {
+      max-height: none;
+      padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    }
+  }
+  /* Hide unused free-game top buttons (always auto-synced ㄱㄴㄷ from 일반게임!) */
+  #layoutToggleBtn, #openRosterBtn {
+    display: none !important;
+  }
+  /* Mobile portrait: sticky game title below fixed tabs + single buttery window scroll (no nested scroll trap!) */
+  @media (max-width: 699px), (orientation: portrait) {
+    .app:not(.wide-layout) .rounds-wrap,
+    .app:not(.wide-layout) .rounds-carousel,
+    .app:not(.wide-layout) .rounds-grid-3,
+    .app:not(.wide-layout) .round-card {
+      overflow: visible !important;
+      height: auto !important;
+      max-height: none !important;
+    }
+    .app:not(.wide-layout) .round-head {
+      position: sticky !important;
+      top: 64px !important;
+      z-index: 35 !important;
+      border-radius: 14px 14px 0 0 !important;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08) !important;
+    }
+    .app:not(.wide-layout) .matches {
+      overflow: visible !important;
+      max-height: none !important;
+    }
+    .app:not(.wide-layout) .round-card {
+      position: relative !important;
+    }
+    .app:not(.wide-layout) {
+      overflow-y: visible !important;
+      height: auto !important;
+    }
+  }
+</style>
+
 </head>
 <body>
-<div class="app" id="appRoot">
+
+<div class="main-tabs-wrap">
+  <div class="main-tabs">
+    <button class="main-tab active" id="tabBtnRegular" type="button">📋 일반게임 <span class="tab-badge" id="tabBadgeReg">6R</span></button>
+    <button class="main-tab" id="tabBtnFree" type="button">🏸 자유게임 <span class="tab-badge" id="tabBadgeFree">48명</span></button>
+    <button class="main-tab" id="tabBtnScript" type="button">🎤 인사말</button>
+  </div>
+</div>
+
+<section id="regularView" class="active">
+  <div class="reg-topbar">
+    <div class="reg-brand">
+      <h1>DYB 일반게임 진행표</h1>
+      <div class="reg-meta" id="regMeta">12월 27일 (일) · 참석 48명 · 6라운드</div>
+    </div>
+    <div class="reg-actions">
+      <button class="reg-btn primary" id="openBracketModalBtn" type="button">📋 대진표 넣기</button>
+      <button class="reg-btn court1" id="openCourt1ModalBtn" type="button">★ 1번 코트 현황</button>
+      <button class="reg-btn" id="regToggleViewBtn" type="button">한 라운드씩 보기</button>
+      <button class="reg-btn" id="regResetDoneBtn" type="button">체크 초기화</button>
+    </div>
+  </div>
+
+  <div class="reg-status-strip">
+    <div id="regProgressText">완료 0 / 60경기 · ★ 1번 코트 18경기 배정</div>
+    <div class="reg-round-pills" id="regRoundPills"></div>
+  </div>
+
+  <div class="reg-rounds-list" id="regRoundsList"></div>
+</section>
+
+
+<section id="scriptView">
+  <div class="script-card">
+    <div class="script-head">
+      <h2>🎤 정모 진행 인사말</h2>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button class="reg-btn" id="scriptSmallerBtn" type="button">가-</button>
+        <button class="reg-btn" id="scriptBiggerBtn" type="button">가+</button>
+        <button class="reg-btn" id="scriptClearBtn" type="button">지우기</button>
+      </div>
+    </div>
+    <textarea class="script-textarea" id="mcScriptInput" placeholder="여기에 오프닝 인사말, 공지, 축하 멘트를 편하게 적어 두세요!"></textarea>
+    <div style="font-size:12px; color:var(--quiet);" id="scriptSaveNote">자동 저장됩니다. 마이크 잡으실 때 보고 편하게 읽으세요!</div>
+  </div>
+  <div class="script-card">
+    <div class="script-head">
+      <h2>📣 첫 입장 4경기 (1라운드 1타임 자동 연동)</h2>
+    </div>
+    <div id="scriptFirst4Box" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px;"></div>
+  </div>
+</section>
+
+<!-- 대진표 붙여넣기 모달 -->
+<div class="reg-modal-bg" id="bracketModal">
+  <div class="reg-modal">
+    <div class="reg-modal-head">
+      <span>📋 일반게임 대진표 넣기</span>
+      <button class="reg-btn" id="closeBracketModalBtn" type="button">닫기</button>
+    </div>
+    <div class="reg-modal-body">
+      <div style="font-size:12.5px; color:var(--quiet); line-height:1.45;">
+        엑셀·카톡 대진표를 그대로 붙여 넣으세요! 점수(<code>20:25</code>)가 섞여 있어도 자동으로 지우고 <strong>VS 진행표</strong>로 바꿉니다. 넣은 인원은 <strong>자유게임 명단에도 자동 적용</strong>됩니다. (라운드당 최대 12시드 / 48명)
+      </div>
+      <div id="bracketErr" style="display:none; font-size:12.5px; font-weight:700; color:#D92D20;"></div>
+      <textarea class="reg-textarea" id="bracketInput" placeholder="예시:
+1라운드
+산도 막지 vs 가니 로만
+범탱 매직 vs 헤븐 땡보
+천재 동수 vs 솔희 우디
+..."></textarea>
+    </div>
+    <div class="reg-modal-foot">
+      <button class="reg-btn" id="loadSampleBracketBtn" type="button">48명 샘플 불러오기</button>
+      <button class="reg-btn primary" id="applyBracketBtn" type="button">적용 + 자유게임 연동</button>
+    </div>
+  </div>
+</div>
+
+<!-- 1번 코트 현황 모달 -->
+<div class="reg-modal-bg" id="court1Modal">
+  <div class="reg-modal">
+    <div class="reg-modal-head">
+      <span>★ 1번 코트 공정 배정 현황</span>
+      <button class="reg-btn" id="closeCourt1ModalBtn" type="button">닫기</button>
+    </div>
+    <div class="reg-modal-body">
+      <div style="font-size:13px; font-weight:700; color:var(--quiet);" id="court1Summary"></div>
+      <div class="reg-chip-grid" id="court1PlayerChips"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 부상 / 교체 편집 모달 -->
+<div class="reg-modal-bg" id="subModal">
+  <div class="reg-modal">
+    <div class="reg-modal-head">
+      <span id="subModalTitle">선수 교체 (부상/결원)</span>
+      <button class="reg-btn" id="closeSubModalBtn" type="button">닫기</button>
+    </div>
+    <div class="reg-modal-body">
+      <div style="font-size:12.5px; color:var(--quiet);">새 이름을 직접 입력하거나 아래 참석자에서 눌러 선택하세요.</div>
+      <input class="reg-input" id="subNameInput" placeholder="교체할 선수 이름 입력 (예: 게스트/대타)">
+      <div class="reg-chip-grid" id="subPickChips"></div>
+    </div>
+    <div class="reg-modal-foot">
+      <button class="reg-btn" id="subApplyOneBtn" type="button">이 경기만 교체</button>
+      <button class="reg-btn primary" id="subApplyFutureBtn" type="button">이 라운드 이후 전체 교체</button>
+    </div>
+  </div>
+</div>
+<div class="app hidden-by-tab" id="appRoot">
   <header class="topbar">
     <div class="brand">
       <h1>DYB 자유게임 대진표</h1>
@@ -1253,7 +1864,7 @@
         <button class="toggle-tray-btn" id="toggleTrayBtn" type="button">접기</button>
       </div>
 
-      <div class="roster-body" style="display:flex;flex-direction:column;gap:7px;">
+      <div class="roster-body">
         <!-- Dynamic target round selector -->
         <div class="target-bar" id="targetBar"></div>
 
@@ -1508,7 +2119,8 @@
   function isWideMode() {
     if (appRoot && appRoot.classList.contains('wide-layout')) return true;
     if (appRoot && appRoot.classList.contains('force-mobile')) return false;
-    return window.innerWidth >= 700;
+    const isLandscape = window.innerWidth > window.innerHeight;
+    return (isLandscape && window.innerWidth >= 700) || window.innerWidth >= 1024;
   }
 
   function clampViewStart() {
@@ -1648,7 +2260,7 @@
     const prevScrollTop = roundsCarousel.scrollTop;
     const visibleRounds = isWideMode()
       ? [viewStartRound, Math.min(roundCount, viewStartRound + 1)].filter((v, i, a) => a.indexOf(v) === i)
-      : getRounds();
+      : [targetRound];
     roundsCarousel.innerHTML = visibleRounds.map(round => {
       const col = roundColor(round);
       const data = boards[round];
@@ -2030,10 +2642,755 @@
     showToast(`출석 ${players.length}명을 ㄱㄴㄷ 순으로 정리했어요.`);
   });
 
+  window.__dybSetFreeRoster = function(names) {
+    const uniq = Array.from(new Set(names.map(s => String(s || "").trim()).filter(Boolean))).sort(koSort);
+    players = uniq;
+    const allowed = new Set(players);
+    getRounds().forEach(r => {
+      if (!boards[r]) return;
+      boards[r].forEach((slots, gIdx) => {
+        slots.forEach((name, sIdx) => {
+          if (name && name !== BLANK && name !== GUEST && !allowed.has(name)) boards[r][gIdx][sIdx] = null;
+        });
+      });
+    });
+    renderAll();
+  };
+
+
+  // Single source of truth for active game highlight box + target pills
+  function syncActiveUI() {
+    document.querySelectorAll(".target-btn").forEach(btn => {
+      btn.classList.toggle("active", Number(btn.dataset.target) === targetRound);
+    });
+    document.querySelectorAll(".round-card").forEach(card => {
+      const m = /^roundCard-(\d+)$/.exec(card.id || "");
+      if (m) card.classList.toggle("active-round", Number(m[1]) === targetRound);
+    });
+  }
+
+  // Bulletproof swipe (both touch AND pointer) across the entire 자유게임 board area!
+  (() => {
+    const swipeTarget = document.querySelector(".rounds-wrap") || roundsCarousel;
+    let sx = 0, sy = 0, tracking = false;
+    function startSwipe(x, y) { sx = x; sy = y; tracking = true; }
+    function endSwipe(x, y) {
+      if (!tracking) return;
+      tracking = false;
+      const dx = x - sx;
+      const dy = y - sy;
+      if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      if (isWideMode()) {
+        if (dx < 0 && viewStartRound < Math.max(1, roundCount - 1)) {
+          viewStartRound += 1;
+          if (targetRound < viewStartRound) targetRound = viewStartRound;
+          renderAll();
+        } else if (dx > 0 && viewStartRound > 1) {
+          viewStartRound -= 1;
+          if (targetRound > viewStartRound + 1) targetRound = viewStartRound + 1;
+          renderAll();
+        }
+      } else {
+        if (dx < 0 && targetRound < roundCount) {
+          targetRound += 1;
+          viewStartRound = targetRound;
+          renderAll();
+        } else if (dx > 0 && targetRound > 1) {
+          targetRound -= 1;
+          viewStartRound = targetRound;
+          renderAll();
+        }
+      }
+      syncActiveUI();
+    }
+    swipeTarget.addEventListener("touchstart", e => {
+      if (e.touches.length !== 1) return;
+      startSwipe(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    swipeTarget.addEventListener("touchend", e => {
+      if (!e.changedTouches.length) return;
+      endSwipe(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+    }, { passive: true });
+  })();
+
+  // Also ensure every renderAll() calls syncActiveUI() cleanly!
+  const _origRenderAll = renderAll;
+  renderAll = function() {
+    _origRenderAll();
+    syncActiveUI();
+  };
+
   renderAll();
   setTimeout(updateCarouselUI, 60);
 })();
 </script>
+
+<script id="regular-script">
+(() => {
+  const SAMPLE_ROUNDS = [
+    [
+      [["산도","막지"],["가니","로만"]], [["범탱","매직"],["헤븐","땡보"]],
+      [["천재","동수"],["솔희","우디"]], [["테디","명호"],["함군","묘신"]],
+      [["나무","만수"],["정윤","곰발"]], [["쿠루","떼굴"],["태기","영민"]],
+      [["망그","둘리"],["꿉스","하하"]], [["용농룡만","리오"],["석현","무명"]],
+      [["자작","애매"],["두두","그린키퍼"]], [["산이","군이"],["위제트","우야"]],
+      [["별빛","하늘"],["구름","바다"]], [["노을","새벽"],["겨울","여름"]]
+    ],
+    [
+      [["산도","로만"],["가니","막지"]], [["범탱","땡보"],["헤븐","매직"]],
+      [["천재","우디"],["솔희","동수"]], [["테디","묘신"],["함군","명호"]],
+      [["나무","곰발"],["정윤","만수"]], [["쿠루","영민"],["태기","떼굴"]],
+      [["망그","하하"],["꿉스","둘리"]], [["용농룡만","무명"],["석현","리오"]],
+      [["자작","그린키퍼"],["두두","애매"]], [["산이","우야"],["위제트","군이"]],
+      [["별빛","구름"],["하늘","바다"]], [["노을","겨울"],["새벽","여름"]]
+    ],
+    [
+      [["산도","가니"],["로만","막지"]], [["범탱","헤븐"],["땡보","매직"]],
+      [["천재","솔희"],["우디","동수"]], [["테디","함군"],["묘신","명호"]],
+      [["나무","정윤"],["곰발","만수"]], [["쿠루","태기"],["영민","떼굴"]],
+      [["망그","꿉스"],["하하","둘리"]], [["용농룡만","석현"],["무명","리오"]],
+      [["자작","두두"],["그린키퍼","애매"]], [["산이","위제트"],["우야","군이"]],
+      [["별빛","바다"],["하늘","구름"]], [["노을","여름"],["새벽","겨울"]]
+    ],
+    [
+      [["산도","헤븐"],["가니","범탱"]], [["로만","매직"],["막지","땡보"]],
+      [["천재","함군"],["솔희","테디"]], [["우디","명호"],["동수","묘신"]],
+      [["나무","태기"],["정윤","쿠루"]], [["곰발","떼굴"],["만수","영민"]],
+      [["망그","석현"],["하하","용농룡만"]], [["꿉스","리오"],["둘리","무명"]],
+      [["자작","위제트"],["두두","산이"]], [["그린키퍼","군이"],["애매","우야"]],
+      [["별빛","노을"],["하늘","새벽"]], [["구름","겨울"],["바다","여름"]]
+    ],
+    [
+      [["산도","매직"],["로만","헤븐"]], [["가니","땡보"],["막지","범탱"]],
+      [["천재","명호"],["우디","함군"]], [["솔희","묘신"],["동수","테디"]],
+      [["나무","떼굴"],["곰발","태기"]], [["정윤","영민"],["만수","쿠루"]],
+      [["망그","리오"],["하하","석현"]], [["꿉스","무명"],["둘리","용농룡만"]],
+      [["자작","군이"],["그린키퍼","위제트"]], [["두두","우야"],["애매","산이"]],
+      [["별빛","새벽"],["구름","노을"]], [["하늘","여름"],["바다","겨울"]]
+    ],
+    [
+      [["산도","동수"],["막지","천재"]], [["가니","우디"],["로만","솔희"]],
+      [["범탱","명호"],["매직","테디"]], [["헤븐","묘신"],["땡보","함군"]],
+      [["나무","둘리"],["만수","망그"]], [["정윤","하하"],["곰발","꿉스"]],
+      [["쿠루","리오"],["떼굴","용농룡만"]], [["태기","무명"],["영민","석현"]],
+      [["자작","산이"],["애매","군이"]], [["두두","위제트"],["그린키퍼","우야"]],
+      [["별빛","겨울"],["하늘","노을"]], [["구름","여름"],["바다","새벽"]]
+    ]
+  ];
+
+  let regRounds = [];
+  let regActiveRound = 1;
+  let court1PerRoundSetting = "auto";
+  let subContext = null;
+
+  function buildFromRaw(rawRounds) {
+    regRounds = rawRounds.map((ms, rIdx) => ({
+      num: rIdx + 1,
+      matches: ms.slice(0, 12).map((pair, mIdx) => ({
+        id: `R${rIdx+1}-M${mIdx+1}`,
+        t1: [String(pair[0][0]||"").trim(), String(pair[0][1]||"").trim()],
+        t2: [String(pair[1][0]||"").trim(), String(pair[1][1]||"").trim()],
+        done: false,
+        locked: false,
+        court1Fixed: false,
+        assignedCourt: (mIdx % 4) + 1 // default sequential 1,2,3,4 per 4-game wave!
+      }))
+    }));
+    assignCourt1Fairly();
+    syncToFreeGame();
+    renderReg();
+  }
+
+  function getUniquePlayers() {
+    const s = new Set();
+    regRounds.forEach(r => r.matches.forEach(m => {
+      [...m.t1, ...m.t2].forEach(n => { if (n) s.add(n); });
+    }));
+    return Array.from(s).sort((a,b) => a.localeCompare(b, "ko"));
+  }
+
+  // Global multi-start local-search Court 1 fairness optimizer:
+  // Eliminates ANY 0-count player & minimizes max-min variance across ALL rounds!
+  function assignCourt1Fairly() {
+    const players = getUniquePlayers();
+    if (!players.length || !regRounds.length) return;
+
+    // Reset unlocked matches
+    regRounds.forEach(r => r.matches.forEach(m => {
+      if (!m.locked) m.court1Fixed = false;
+    }));
+
+    // Strictly EXACTLY 1 fixed Court 1 match per 4-game wave!
+    // Multi-start local search optimizer guarantees ZERO 0-count players!
+    const slots = [];
+    regRounds.forEach((r, rIdx) => {
+      for (let w = 0; w < r.matches.length; w += 4) {
+        const end = Math.min(r.matches.length, w + 4);
+        const cands = [];
+        let lockedIdx = -1;
+        for (let i = w; i < end; i++) {
+          if (r.matches[i].locked && r.matches[i].court1Fixed) lockedIdx = i;
+          if (!r.matches[i].locked) cands.push(i);
+        }
+        if (lockedIdx < 0 && cands.length) {
+          // Fixed seed pattern for Rounds 1~3 (0-indexed match numbers!):
+          // 1R: 1, 5, 9 ([0, 4, 8]) | 2R: 2, 6, 10 ([1, 5, 9]) | 3R: 3, 7, 11 ([2, 6, 10])
+          const FIXED_C1 = { 0: [0, 4, 8], 1: [1, 5, 9], 2: [2, 6, 10] };
+          const wIdx = Math.floor(w / 4);
+          const fixedTarget = FIXED_C1[rIdx] ? FIXED_C1[rIdx][wIdx] : undefined;
+          if (fixedTarget !== undefined && cands.includes(fixedTarget)) {
+            slots.push({ rIdx, cands: [fixedTarget], pick: fixedTarget });
+          } else {
+            slots.push({ rIdx, cands, pick: cands[0] });
+          }
+        }
+      }
+    });
+
+    const baseCounts = {};
+    players.forEach(p => { baseCounts[p] = 0; });
+    regRounds.forEach(r => r.matches.forEach(m => {
+      if (m.locked && m.court1Fixed) {
+        [...m.t1, ...m.t2].filter(Boolean).forEach(p => { baseCounts[p] = (baseCounts[p]||0)+1; });
+      }
+    }));
+
+    const totalSeats = (slots.length + regRounds.reduce((a,r)=>a+r.matches.filter(m=>m.locked&&m.court1Fixed).length,0)) * 4;
+    const avg = totalSeats / players.length;
+
+    function calcLoss(cnt) {
+      let zeros = 0, mn = Infinity, mx = -Infinity, varSum = 0;
+      for (let i = 0; i < players.length; i++) {
+        const v = cnt[players[i]] || 0;
+        if (v === 0) zeros++;
+        if (v < mn) mn = v;
+        if (v > mx) mx = v;
+        varSum += (v - avg) * (v - avg);
+      }
+      const over3 = players.reduce((a, p) => a + ((cnt[p] || 0) > 3 ? 1 : 0), 0);
+      return zeros * 100000 + over3 * 50000 + (mx - mn) * 1000 + varSum * 10;
+    }
+
+    let bestLoss = Infinity;
+    let bestPicks = slots.map(s => s.pick);
+
+    const RESTARTS = 28;
+    for (let trial = 0; trial < RESTARTS; trial++) {
+      const cnt = Object.assign({}, baseCounts);
+      const picks = new Array(slots.length);
+      const usedPerRound = {};
+
+      for (let si = 0; si < slots.length; si++) {
+        const sl = slots[si];
+        const ur = usedPerRound[sl.rIdx] || (usedPerRound[sl.rIdx] = new Set());
+        const avail = sl.cands.filter(c => !ur.has(c));
+        const pick = avail[(trial * 7 + si * 3) % avail.length];
+        picks[si] = pick;
+        ur.add(pick);
+        const m = regRounds[sl.rIdx].matches[pick];
+        [...m.t1, ...m.t2].filter(Boolean).forEach(p => { cnt[p] = (cnt[p]||0)+1; });
+      }
+
+      let curLoss = calcLoss(cnt);
+      for (let pass = 0; pass < 10; pass++) {
+        let improved = false;
+        for (let si = 0; si < slots.length; si++) {
+          const sl = slots[si];
+          const ur = usedPerRound[sl.rIdx];
+          const oldIdx = picks[si];
+          for (let ci = 0; ci < sl.cands.length; ci++) {
+            const cand = sl.cands[ci];
+            if (cand === oldIdx || ur.has(cand)) continue;
+            const om = regRounds[sl.rIdx].matches[oldIdx];
+            const nm = regRounds[sl.rIdx].matches[cand];
+            [...om.t1, ...om.t2].filter(Boolean).forEach(p => { cnt[p]--; });
+            [...nm.t1, ...nm.t2].filter(Boolean).forEach(p => { cnt[p] = (cnt[p]||0)+1; });
+            const nl = calcLoss(cnt);
+            if (nl < curLoss - 1e-9) {
+              curLoss = nl;
+              ur.delete(oldIdx);
+              ur.add(cand);
+              picks[si] = cand;
+              improved = true;
+              break;
+            } else {
+              [...nm.t1, ...nm.t2].filter(Boolean).forEach(p => { cnt[p]--; });
+              [...om.t1, ...om.t2].filter(Boolean).forEach(p => { cnt[p]++; });
+            }
+          }
+        }
+        if (!improved) break;
+      }
+
+      if (curLoss < bestLoss) {
+        bestLoss = curLoss;
+        bestPicks = picks.slice();
+      }
+    }
+
+    // Apply winning Court 1 picks + assign remaining wave slots sequentially 2, 3, 4!
+    slots.forEach((sl, si) => {
+      const m = regRounds[sl.rIdx].matches[bestPicks[si]];
+      m.court1Fixed = true;
+      m.assignedCourt = 1;
+    });
+    regRounds.forEach(r => {
+      for (let w = 0; w < r.matches.length; w += 4) {
+        const end = Math.min(r.matches.length, w + 4);
+        let nextC = 2;
+        for (let i = w; i < end; i++) {
+          const m = r.matches[i];
+          if (m.locked || m.court1Fixed) continue;
+          m.assignedCourt = nextC;
+          nextC = nextC >= 4 ? 2 : nextC + 1;
+        }
+      }
+    });
+  }
+
+  function syncToFreeGame() {
+    const ps = getUniquePlayers();
+    document.getElementById("tabBadgeFree").textContent = `${ps.length}명`;
+    if (typeof window.__dybSetFreeRoster === "function") {
+      window.__dybSetFreeRoster(ps);
+    }
+  }
+
+  function parseBracketText(text) {
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const rounds = [];
+    let cur = [];
+    lines.forEach(line => {
+      if (/^\d+\s*(라운드|R|r|게임)/.test(line)) {
+        if (cur.length) rounds.push(cur);
+        cur = [];
+        return;
+      }
+      let cleaned = line.replace(/\d+\s*[:\-]\s*\d+/g, " vs ").replace(/\b\d{1,2}\b/g, " ");
+      let parts = cleaned.split(/\s+(?:vs|VS|Vs|vS|대)\s+|\t+/).map(s => s.trim()).filter(Boolean);
+      let tokens = [];
+      if (parts.length >= 2) {
+        parts.forEach(pt => pt.split(/[\s,/]+/).filter(Boolean).forEach(t => tokens.push(t)));
+      } else {
+        tokens = cleaned.split(/[\s,/]+/).filter(Boolean);
+      }
+      for (let i = 0; i + 3 < tokens.length; i += 4) {
+        cur.push([[tokens[i], tokens[i+1]], [tokens[i+2], tokens[i+3]]]);
+      }
+    });
+    if (cur.length) rounds.push(cur);
+    return rounds;
+  }
+
+  function renderReg() {
+    const ps = getUniquePlayers();
+    const totalM = regRounds.reduce((a, r) => a + r.matches.length, 0);
+    const doneM = regRounds.reduce((a, r) => a + r.matches.filter(m => m.done).length, 0);
+    const lockedM = regRounds.reduce((a, r) => a + r.matches.filter(m => m.locked).length, 0);
+    const c1M = regRounds.reduce((a, r) => a + r.matches.filter(m => m.court1Fixed).length, 0);
+
+    document.getElementById("tabBadgeReg").textContent = `${regRounds.length}R`;
+    document.getElementById("tabBadgeFree").textContent = `${ps.length}명`;
+    document.getElementById("regMeta").textContent = `참석 ${ps.length}명 · ${regRounds.length}라운드 · 4경기씩 동시 입장`;
+    document.getElementById("regProgressText").textContent = `완료 ${doneM}/${totalM} · 🔒확정 ${lockedM} · ★1코트 고정 ${c1M}경기`;
+
+    // Sync LIVE first 4 matches right into the 🎤 인사말 tab!
+    const f4 = document.getElementById("scriptFirst4Box");
+    if (f4 && regRounds[0]) {
+      f4.innerHTML = regRounds[0].matches.slice(0, 4).map((m, idx) => {
+        const cLabel = m.court1Fixed ? "★ 1번 코트" : `${m.assignedCourt || (idx+1)}번 코트`;
+        const bg = m.court1Fixed ? "#FEF3C7" : "var(--fill)";
+        const col = m.court1Fixed ? "#92400E" : "var(--text)";
+        return `<div style="background:${bg}; color:${col}; border-radius:12px; padding:10px 12px; font-weight:800;">
+          <div style="font-size:12px; opacity:0.85; margin-bottom:4px;">${cLabel} (${idx+1}번 경기)</div>
+          <div style="font-size:17px;">${m.t1[0]} · ${m.t1[1]} <span style="font-size:12px; opacity:0.7;">VS</span> ${m.t2[0]} · ${m.t2[1]}</div>
+        </div>`;
+      }).join("");
+    }
+
+    // Hide obsolete toggle button (always show all rounds vertically!)
+    const toggleBtn = document.getElementById("regToggleViewBtn");
+    if (toggleBtn) toggleBtn.style.display = "none";
+
+    const pills = document.getElementById("regRoundPills");
+    pills.innerHTML = "";
+    regRounds.forEach(r => {
+      const b = document.createElement("button");
+      b.type = "button";
+      const d = r.matches.filter(m => m.done).length;
+      b.className = "reg-rpill" + (regActiveRound === r.num ? " active" : "");
+      b.textContent = `${r.num}R (${d}/${r.matches.length})`;
+      b.addEventListener("click", () => {
+        regActiveRound = r.num;
+        const target = document.getElementById(`regRoundBox-${r.num}`);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        document.querySelectorAll("#regRoundPills .reg-rpill").forEach((el, idx) => {
+          el.classList.toggle("active", idx + 1 === r.num);
+        });
+      });
+      pills.appendChild(b);
+    });
+
+    const list = document.getElementById("regRoundsList");
+    list.innerHTML = "";
+
+    regRounds.forEach(r => {
+      const rIdx = r.num - 1;
+      const box = document.createElement("div");
+      box.className = "reg-round-box";
+      box.id = `regRoundBox-${r.num}`;
+
+      const head = document.createElement("div");
+      head.className = "reg-round-header";
+      const dCnt = r.matches.filter(m => m.done).length;
+      const lCnt = r.matches.filter(m => m.locked).length;
+      const c1Cnt = r.matches.filter(m => m.court1Fixed).length;
+      head.innerHTML = `<span class="r-title">${r.num}라운드</span><span class="r-sub">${r.matches.length}시드 · ★1코트 ${c1Cnt}경기 · 완료 ${dCnt} · 확정 ${lCnt}</span>`;
+      box.appendChild(head);
+
+      const wavesWrap = document.createElement("div");
+      wavesWrap.className = "reg-waves-wrap";
+
+      // Split sequentially into 4-game waves (1타임: 1~4번, 2타임: 5~8번, 3타임: 9~12번)
+      for (let wStart = 0; wStart < r.matches.length; wStart += 4) {
+        const wEnd = Math.min(r.matches.length, wStart + 4);
+        const wNum = Math.floor(wStart / 4) + 1;
+
+        const wSec = document.createElement("div");
+        const wLabel = document.createElement("div");
+        wLabel.className = "reg-wave-label";
+        wLabel.innerHTML = `<span class="reg-wave-dot"></span> ${wNum}타임 (${wStart+1}~${wEnd}번 경기 동시 진행)`;
+        wSec.appendChild(wLabel);
+
+        const grid = document.createElement("div");
+        grid.className = "reg-matches-grid";
+
+        for (let mIdx = wStart; mIdx < wEnd; mIdx++) {
+          const m = r.matches[mIdx];
+          const row = document.createElement("div");
+          const cls = ["reg-match-row"];
+          if (m.court1Fixed) cls.push("is-court1");
+          if (m.done) cls.push("is-done");
+          if (m.locked) cls.push("is-locked");
+          row.className = cls.join(" ");
+
+          // TOP BAR: seed + 1/2/3/4 court picker | 완료 & 확정
+          const top = document.createElement("div");
+          top.className = "mr-top";
+
+          const left = document.createElement("div");
+          left.className = "mr-left";
+          const seed = document.createElement("span");
+          seed.className = "mr-seed";
+          seed.textContent = `${mIdx+1}번`;
+          left.appendChild(seed);
+
+          const cGroup = document.createElement("div");
+          cGroup.className = "court-pick-group";
+          if (m.court1Fixed) {
+            const b1 = document.createElement("button");
+            b1.type = "button";
+            b1.className = "cp-btn fixed-c1";
+            b1.disabled = true;
+            b1.textContent = "★ 1코트";
+            cGroup.appendChild(b1);
+          } else {
+            [2, 3, 4].forEach(cNum => {
+              const bc = document.createElement("button");
+              bc.type = "button";
+              bc.className = "cp-btn" + (m.assignedCourt === cNum ? " selected" : "");
+              bc.disabled = m.locked;
+              bc.textContent = `${cNum}`;
+              bc.addEventListener("click", (e) => {
+                e.stopPropagation();
+                if (m.locked) return;
+                m.assignedCourt = (m.assignedCourt === cNum ? null : cNum);
+                renderReg();
+              });
+              cGroup.appendChild(bc);
+            });
+          }
+          left.appendChild(cGroup);
+          top.appendChild(left);
+
+          const right = document.createElement("div");
+          right.className = "mr-right";
+          if (m.locked) {
+            const lockBtn = document.createElement("button");
+            lockBtn.type = "button";
+            lockBtn.className = "mr-act-btn locked-btn";
+            lockBtn.textContent = "🔒 풀기";
+            lockBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              m.locked = false;
+              renderReg();
+            });
+            right.appendChild(lockBtn);
+          } else {
+            const doneBtn = document.createElement("button");
+            doneBtn.type = "button";
+            doneBtn.className = "mr-act-btn" + (m.done ? " done-on" : "");
+            doneBtn.textContent = m.done ? "✓ 완료" : "완료";
+            doneBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              m.done = !m.done;
+              renderReg();
+            });
+            right.appendChild(doneBtn);
+
+            if (m.done) {
+              const confBtn = document.createElement("button");
+              confBtn.type = "button";
+              confBtn.className = "mr-act-btn confirm-btn";
+              confBtn.textContent = "확정";
+              confBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                m.locked = true;
+                renderReg();
+              });
+              right.appendChild(confBtn);
+            }
+          }
+          top.appendChild(right);
+          row.appendChild(top);
+
+          // BOTTOM: BIG crisp horizontal matchup names!
+          const mid = document.createElement("div");
+          mid.className = "mr-players";
+          mid.innerHTML = `
+            <span class="mr-team">
+              <span class="mc-player" data-role="p" data-t="t1" data-p="0">${m.t1[0]}</span>
+              <span class="mr-sep">·</span>
+              <span class="mc-player" data-role="p" data-t="t1" data-p="1">${m.t1[1]}</span>
+            </span>
+            <span class="mr-vs">VS</span>
+            <span class="mr-team">
+              <span class="mc-player" data-role="p" data-t="t2" data-p="0">${m.t2[0]}</span>
+              <span class="mr-sep">·</span>
+              <span class="mc-player" data-role="p" data-t="t2" data-p="1">${m.t2[1]}</span>
+            </span>
+          `;
+          mid.addEventListener("click", (e) => {
+            if (m.locked) return;
+            const pl = e.target.closest("[data-role=p]");
+            if (pl) {
+              e.stopPropagation();
+              openSubModal(rIdx, mIdx, pl.dataset.t, Number(pl.dataset.p), m[pl.dataset.t][Number(pl.dataset.p)]);
+            }
+          });
+          row.appendChild(mid);
+
+          grid.appendChild(row);
+        }
+
+        wSec.appendChild(grid);
+        wavesWrap.appendChild(wSec);
+      }
+
+      box.appendChild(wavesWrap);
+      list.appendChild(box);
+    });
+  }
+
+  // Tabs
+  const tabBtnReg = document.getElementById("tabBtnRegular");
+  const tabBtnFree = document.getElementById("tabBtnFree");
+  const tabBtnScript = document.getElementById("tabBtnScript");
+  const regView = document.getElementById("regularView");
+  const freeRoot = document.getElementById("appRoot");
+  const scriptView = document.getElementById("scriptView");
+  function switchMainTab(mode) {
+    tabBtnReg.classList.toggle("active", mode === "reg");
+    tabBtnFree.classList.toggle("active", mode === "free");
+    tabBtnScript.classList.toggle("active", mode === "script");
+    regView.classList.toggle("active", mode === "reg");
+    freeRoot.classList.toggle("hidden-by-tab", mode !== "free");
+    scriptView.classList.toggle("active", mode === "script");
+    window.scrollTo({ top: 0 });
+    if (mode === "free") window.dispatchEvent(new Event("resize"));
+  }
+  tabBtnReg.addEventListener("click", () => switchMainTab("reg"));
+  tabBtnFree.addEventListener("click", () => switchMainTab("free"));
+  tabBtnScript.addEventListener("click", () => switchMainTab("script"));
+
+  // MC Script auto-save + font size controls
+  const DEFAULT_SCRIPT = [
+    "[2027년 1월 3일 (일) 제583회 DYB 첫 정모 — 14기 취임사]",
+    "",
+    "1. 새해 인사 & 날씨",
+    "안녕하세요, DYB 여러분! 새해 복 많이 받으세요.",
+    "오늘 아침 영하 11도까지 떨어지고, 낮에도 영하 3도 안팎에 눈발까지 날리는 정말 추운 날씨인데도",
+    "2027년 첫 정모 자리를 이렇게 채워 주셔서 진심으로 감사합니다.",
+    "추운 날일수록 부상 조심하시고, 스트레칭 꼭 충분히 하고 시작하겠습니다!",
+    "",
+    "2. 13기 운영진 감사 & 14기 취임 인사",
+    "먼저 지난 한 해 동안 DYB를 이끌어 주신 13기 운영진 분들, 정말 고생 많으셨습니다. 큰 박수 부탁드립니다!",
+    "인수인계는 모두 잘 마무리되었습니다.",
+    "올해 새롭게 14기 운영진을 맡게 되어 어깨가 무겁지만, 여러분이 일요일마다",
+    "'오길 잘했다, 재밌다' 하고 웃으며 돌아가실 수 있게 최선을 다해 운영하겠습니다.",
+    "부족한 부분이 있으면 언제든 편하게 말씀해 주세요!",
+    "",
+    "3. 찬조 감사 & 전승자 축하",
+    "지난 모임에 달콤한 도넛을 찬조해 주신 태기 회원님 다시 한번 감사합니다!",
+    "그리고 지난주 전승을 거두신 묘신님, 꿉스님 축하드립니다!",
+    "오늘 회비 50% 할인 적용됩니다!",
+    "",
+    "4. 2027년 출석 신청 앱 안내",
+    "이번 정모 다음 모임부터는 새로 만든 DYB 출석 신청 앱으로 신청을 받습니다.",
+    "원활한 진행을 위해 매직 회원님께서 임시 운영진으로 함께해 주십니다.",
+    "사용법이 헷갈리시는 분은 카페 공지의 사용설명서를 참고하시거나 편하게 물어봐 주세요.",
+    "",
+    "5. 오늘 진행 안내",
+    "1번 코트는 모든 분들이 골고루 들어가실 수 있도록 공정 배정됩니다.",
+    "부상 없이 안전하고 즐겁게 운동하겠습니다. 아래 첫 4경기 바로 들어가겠습니다!"
+  ].join("\n");
+  const mcInput = document.getElementById("mcScriptInput");
+  try {
+    const saved = localStorage.getItem("dyb_mc_script_v2");
+    mcInput.value = saved !== null ? saved : DEFAULT_SCRIPT;
+  } catch (e) {
+    mcInput.value = DEFAULT_SCRIPT;
+  }
+  mcInput.addEventListener("input", () => {
+    try { localStorage.setItem("dyb_mc_script_v2", mcInput.value); } catch (e) {}
+    document.getElementById("scriptSaveNote").textContent = "저장됨 ✓";
+  });
+  let mcFontSize = 20;
+  document.getElementById("scriptBiggerBtn").addEventListener("click", () => {
+    mcFontSize = Math.min(34, mcFontSize + 2);
+    mcInput.style.fontSize = mcFontSize + "px";
+  });
+  document.getElementById("scriptSmallerBtn").addEventListener("click", () => {
+    mcFontSize = Math.max(14, mcFontSize - 2);
+    mcInput.style.fontSize = mcFontSize + "px";
+  });
+  document.getElementById("scriptClearBtn").addEventListener("click", () => {
+    mcInput.value = "";
+    try { localStorage.setItem("dyb_mc_script_v2", ""); } catch (e) {}
+  });
+
+  document.getElementById("regResetDoneBtn").addEventListener("click", () => {
+    regRounds.forEach(r => r.matches.forEach(m => { if (!m.locked) m.done = false; }));
+    renderReg();
+  });
+
+  // Bracket modal
+  const bModal = document.getElementById("bracketModal");
+  document.getElementById("openBracketModalBtn").addEventListener("click", () => bModal.classList.add("open"));
+  document.getElementById("closeBracketModalBtn").addEventListener("click", () => bModal.classList.remove("open"));
+  bModal.addEventListener("click", e => { if (e.target === bModal) bModal.classList.remove("open"); });
+  document.getElementById("loadSampleBracketBtn").addEventListener("click", () => {
+    document.getElementById("bracketInput").value = SAMPLE_ROUNDS.map((ms, i) =>
+      `${i+1}라운드\n` + ms.map(p => `${p[0][0]} ${p[0][1]} vs ${p[1][0]} ${p[1][1]}`).join("\n")
+    ).join("\n\n");
+  });
+  document.getElementById("applyBracketBtn").addEventListener("click", () => {
+    const errEl = document.getElementById("bracketErr");
+    const parsed = parseBracketText(document.getElementById("bracketInput").value);
+    if (!parsed.length) {
+      errEl.textContent = "대진표를 인식하지 못했어요. 예: 1라운드 / 이름1 이름2 vs 이름3 이름4";
+      errEl.style.display = "block";
+      return;
+    }
+    errEl.style.display = "none";
+    buildFromRaw(parsed);
+    bModal.classList.remove("open");
+  });
+
+  // Court 1 modal
+  const c1Modal = document.getElementById("court1Modal");
+  function renderCourt1Stats() {
+    const counts = {};
+    getUniquePlayers().forEach(p => { counts[p] = 0; });
+    regRounds.forEach(r => r.matches.forEach(m => {
+      if (m.court1Fixed) [...m.t1, ...m.t2].filter(Boolean).forEach(p => { counts[p] = (counts[p]||0)+1; });
+    }));
+    const entries = Object.entries(counts).sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0],"ko"));
+    const vals = entries.map(e => e[1]);
+    const minV = vals.length ? Math.min(...vals) : 0;
+    const maxV = vals.length ? Math.max(...vals) : 0;
+    document.getElementById("court1Summary").textContent = `전체 ${entries.length}명 · 최소 ${minV}회 ~ 최대 ${maxV}회 (편차 ${maxV - minV}회)`;
+    document.querySelectorAll("#court1PerRoundBtns .reg-rpill").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.c1 === String(court1PerRoundSetting));
+    });
+    const chips = document.getElementById("court1PlayerChips");
+    chips.innerHTML = "";
+    entries.forEach(([name, cnt]) => {
+      const sp = document.createElement("span");
+      sp.className = "reg-chip" + (cnt >= maxV && maxV > 0 ? " gold" : "");
+      sp.textContent = `${name} ${cnt}회`;
+      chips.appendChild(sp);
+    });
+  }
+  document.getElementById("openCourt1ModalBtn").addEventListener("click", () => { renderCourt1Stats(); c1Modal.classList.add("open"); });
+  document.getElementById("closeCourt1ModalBtn").addEventListener("click", () => c1Modal.classList.remove("open"));
+  c1Modal.addEventListener("click", e => { if (e.target === c1Modal) c1Modal.classList.remove("open"); });
+  document.querySelectorAll("#court1PerRoundBtns .reg-rpill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      court1PerRoundSetting = btn.dataset.c1;
+      assignCourt1Fairly();
+      renderCourt1Stats();
+      renderReg();
+    });
+  });
+  const _rcb = document.getElementById("reassignCourt1Btn"); if (_rcb) _rcb.addEventListener("click", () => {
+    assignCourt1Fairly();
+    renderCourt1Stats();
+    renderReg();
+  });
+
+  // Substitution modal
+  const subModal = document.getElementById("subModal");
+  const subInput = document.getElementById("subNameInput");
+  function openSubModal(rIdx, mIdx, teamKey, pIdx, oldName) {
+    subContext = { rIdx, mIdx, teamKey, pIdx, oldName };
+    document.getElementById("subModalTitle").textContent = `${rIdx+1}R ${mIdx+1}번 · "${oldName}" 선수 교체`;
+    subInput.value = "";
+    const pickBox = document.getElementById("subPickChips");
+    pickBox.innerHTML = "";
+    getUniquePlayers().filter(n => n !== oldName).forEach(name => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "reg-chip pick";
+      b.textContent = name;
+      b.addEventListener("click", () => { subInput.value = name; });
+      pickBox.appendChild(b);
+    });
+    subModal.classList.add("open");
+    setTimeout(() => subInput.focus(), 50);
+  }
+  document.getElementById("closeSubModalBtn").addEventListener("click", () => subModal.classList.remove("open"));
+  subModal.addEventListener("click", e => { if (e.target === subModal) subModal.classList.remove("open"); });
+  document.getElementById("subApplyOneBtn").addEventListener("click", () => {
+    const newName = subInput.value.trim();
+    if (!newName || !subContext) return;
+    const m = regRounds[subContext.rIdx].matches[subContext.mIdx];
+    if (m.locked) return;
+    m[subContext.teamKey][subContext.pIdx] = newName;
+    subModal.classList.remove("open");
+    syncToFreeGame();
+    renderReg();
+  });
+  document.getElementById("subApplyFutureBtn").addEventListener("click", () => {
+    const newName = subInput.value.trim();
+    if (!newName || !subContext) return;
+    for (let ri = subContext.rIdx; ri < regRounds.length; ri++) {
+      regRounds[ri].matches.forEach(m => {
+        if (m.locked) return;
+        ["t1","t2"].forEach(tk => {
+          m[tk] = m[tk].map(p => p === subContext.oldName ? newName : p);
+        });
+      });
+    }
+    subModal.classList.remove("open");
+    syncToFreeGame();
+    renderReg();
+  });
+
+  buildFromRaw(SAMPLE_ROUNDS);
+})();
+</script>
+
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => {
