@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>DYB 대진표</title>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
@@ -1717,6 +1718,192 @@
 
 </head>
 <body>
+<!-- DYB_AUTH_GATE_START -->
+<style id="dybAuthGateStyle">
+  #dybAuthGate { position: fixed; inset: 0; z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 24px; background: #0f172a; background-image: radial-gradient(120% 80% at 50% 0%, #1e293b 0%, #0f172a 62%); font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
+  #dybAuthGate.dyb-gate-hidden { display: none !important; }
+  #dybAuthGate .dyb-gate-card { width: 100%; max-width: 360px; margin: 0; padding: 32px 24px 26px; border-radius: 20px; background: #1e293b; border: 1px solid rgba(148, 163, 184, 0.22); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45); color: #f8fafc; text-align: center; }
+  #dybAuthGate .dyb-gate-title { margin: 0 0 8px; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; color: #ffffff; }
+  #dybAuthGate .dyb-gate-sub { margin: 0 0 22px; font-size: 15px; font-weight: 500; line-height: 1.4; color: #cbd5e1; word-break: keep-all; }
+  #dybAuthGate .dyb-gate-input { display: block; width: 100%; height: 52px; margin: 0; padding: 0 16px; border: 1.5px solid #334155; border-radius: 12px; background: #0f172a; color: #f8fafc; font-family: inherit; font-size: 17px; line-height: 1; outline: none; box-sizing: border-box; -webkit-appearance: none; appearance: none; }
+  #dybAuthGate .dyb-gate-input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.35); }
+  #dybAuthGate .dyb-gate-input.dyb-gate-invalid { border-color: #f87171; animation: dybGateShake 0.3s ease-in-out; }
+  #dybAuthGate .dyb-gate-btn { display: block; width: 100%; height: 52px; margin: 12px 0 0; padding: 0; border: 0; border-radius: 12px; background: #2563eb; color: #ffffff; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer; -webkit-appearance: none; appearance: none; }
+  #dybAuthGate .dyb-gate-btn:active { background: #1d4ed8; transform: scale(0.98); }
+  #dybAuthGate .dyb-gate-btn:disabled { opacity: 0.6; }
+  #dybAuthGate .dyb-gate-error { min-height: 20px; margin: 12px 0 0; font-size: 14px; font-weight: 600; line-height: 1.4; color: #fca5a5; }
+  @keyframes dybGateShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  @media (prefers-reduced-motion: reduce) { #dybAuthGate .dyb-gate-input.dyb-gate-invalid { animation: none; } }
+</style>
+<div id="dybAuthGate" role="dialog" aria-modal="true" aria-labelledby="dybGateTitle">
+  <div class="dyb-gate-card">
+    <h1 class="dyb-gate-title" id="dybGateTitle">DYB 대진표</h1>
+    <p class="dyb-gate-sub">접속 비밀번호를 입력해 주세요</p>
+    <input class="dyb-gate-input" id="dybGateInput" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="접속 비밀번호">
+    <button class="dyb-gate-btn" id="dybGateBtn" type="button">입장하기</button>
+    <p class="dyb-gate-error" id="dybGateError" role="alert" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var DYB_AUTH_SALT = "9d3803a737aa56a50ab8dec93831976b";
+  var DYB_AUTH_HASH = "df1309b4550673498996ae4bcb8893c6a934ed7e42d6038d402db63b9f6bfde4";
+  var DYB_AUTH_TOKEN_KEY = "dyb_auth_token";
+
+  var gate = document.getElementById("dybAuthGate");
+  var input = document.getElementById("dybGateInput");
+  var btn = document.getElementById("dybGateBtn");
+  var err = document.getElementById("dybGateError");
+  if (!gate || !input || !btn || !err) return;
+
+  function lockScroll(locked) {
+    try { document.documentElement.style.overflow = locked ? "hidden" : ""; } catch (e) {}
+  }
+
+  function hideGate() {
+    gate.classList.add("dyb-gate-hidden");
+    gate.setAttribute("aria-hidden", "true");
+    lockScroll(false);
+  }
+
+  function storedToken() {
+    try { return sessionStorage.getItem(DYB_AUTH_TOKEN_KEY); } catch (e) { return null; }
+  }
+
+  function saveToken(v) {
+    try { sessionStorage.setItem(DYB_AUTH_TOKEN_KEY, v); } catch (e) {}
+  }
+
+  // 이미 이 탭/세션에서 인증한 경우 바로 해제 (브라우저를 새로 열면 다시 입력)
+  if (storedToken() === DYB_AUTH_HASH) {
+    hideGate();
+    return;
+  }
+  lockScroll(true);
+
+  function utf8Bytes(str) {
+    if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(str);
+    var out = [];
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+      else if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {
+        var c2 = str.charCodeAt(++i);
+        var cp = 0x10000 + ((c - 0xd800) << 10) + (c2 - 0xdc00);
+        out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+      } else out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+    }
+    return new Uint8Array(out);
+  }
+
+  function toHex(buf) {
+    var b = new Uint8Array(buf);
+    var s = "";
+    for (var i = 0; i < b.length; i++) s += ("0" + b[i].toString(16)).slice(-2);
+    return s;
+  }
+
+  // crypto.subtle을 쓸 수 없는 환경(비보안 컨텍스트)용 순수 JS SHA-256
+  function sha256Fallback(bytes) {
+    var K = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    var l = bytes.length;
+    var withPad = new Uint8Array(((l + 72) >> 6) << 6);
+    withPad.set(bytes);
+    withPad[l] = 0x80;
+    var bitLen = l * 8;
+    withPad[withPad.length - 4] = (bitLen >>> 24) & 0xff;
+    withPad[withPad.length - 3] = (bitLen >>> 16) & 0xff;
+    withPad[withPad.length - 2] = (bitLen >>> 8) & 0xff;
+    withPad[withPad.length - 1] = bitLen & 0xff;
+    var w = new Array(64);
+    for (var off = 0; off < withPad.length; off += 64) {
+      for (var i = 0; i < 16; i++) {
+        w[i] = (withPad[off + i * 4] << 24) | (withPad[off + i * 4 + 1] << 16) | (withPad[off + i * 4 + 2] << 8) | withPad[off + i * 4 + 3];
+      }
+      for (i = 16; i < 64; i++) {
+        var s0 = ((w[i - 15] >>> 7) | (w[i - 15] << 25)) ^ ((w[i - 15] >>> 18) | (w[i - 15] << 14)) ^ (w[i - 15] >>> 3);
+        var s1 = ((w[i - 2] >>> 17) | (w[i - 2] << 15)) ^ ((w[i - 2] >>> 19) | (w[i - 2] << 13)) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (i = 0; i < 64; i++) {
+        var S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        var ch = (e & f) ^ (~e & g);
+        var t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+        var S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var t2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    var out = new Uint8Array(32);
+    for (i = 0; i < 8; i++) {
+      out[i * 4] = (H[i] >>> 24) & 0xff; out[i * 4 + 1] = (H[i] >>> 16) & 0xff; out[i * 4 + 2] = (H[i] >>> 8) & 0xff; out[i * 4 + 3] = H[i] & 0xff;
+    }
+    return out;
+  }
+
+  function sha256Hex(str) {
+    var bytes = utf8Bytes(str);
+    if (window.crypto && crypto.subtle && typeof crypto.subtle.digest === "function") {
+      return crypto.subtle.digest("SHA-256", bytes).then(toHex, function () { return toHex(sha256Fallback(bytes)); });
+    }
+    return Promise.resolve(toHex(sha256Fallback(bytes)));
+  }
+
+  function fail() {
+    err.textContent = "비밀번호가 일치하지 않습니다.";
+    input.classList.remove("dyb-gate-invalid");
+    void input.offsetWidth;
+    input.classList.add("dyb-gate-invalid");
+    input.value = "";
+    try { input.focus(); } catch (e) {}
+  }
+
+  function submit() {
+    var value = input.value;
+    btn.disabled = true;
+    sha256Hex(DYB_AUTH_SALT + ":" + value).then(function (hex) {
+      btn.disabled = false;
+      if (hex === DYB_AUTH_HASH) {
+        saveToken(DYB_AUTH_HASH);
+        err.textContent = "";
+        hideGate();
+      } else {
+        fail();
+      }
+    }, function () {
+      btn.disabled = false;
+      fail();
+    });
+  }
+
+  btn.addEventListener("click", submit);
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); submit(); }
+  });
+  input.addEventListener("input", function () {
+    if (err.textContent) err.textContent = "";
+    input.classList.remove("dyb-gate-invalid");
+  });
+})();
+</script>
+<!-- DYB_AUTH_GATE_END -->
+
 
 <div class="main-tabs-wrap">
   <div class="main-tabs">
@@ -3404,11 +3591,23 @@
 </script>
 
 <script>
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
-  });
-}
+/* 오프라인 캐시 해제: 기존 Service Worker 등록과 캐시를 모두 제거하고 항상 온라인에서 최신 버전을 불러옵니다. */
+(function () {
+  try {
+    if ('serviceWorker' in navigator && typeof navigator.serviceWorker.getRegistrations === 'function') {
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (reg) { reg.unregister().catch(function () {}); });
+      }).catch(function () {});
+    }
+  } catch (e) {}
+  try {
+    if (window.caches && typeof window.caches.keys === 'function') {
+      window.caches.keys().then(function (keys) {
+        keys.forEach(function (key) { window.caches.delete(key).catch(function () {}); });
+      }).catch(function () {});
+    }
+  } catch (e) {}
+})();
 </script>
 </body>
 </html>
