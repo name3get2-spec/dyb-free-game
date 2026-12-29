@@ -3213,45 +3213,54 @@
   tabBtnScript.addEventListener("click", () => switchMainTab("script"));
 
   // MC Script auto-save + font size controls
+  const MC_SCRIPT_KEY = "dyb_mc_script_v3";
+  const MC_SCRIPT_OLD_KEYS = ["dyb_mc_script_v2"];
   const DEFAULT_SCRIPT = [
-    "[2027년 1월 3일 (일) 제583회 DYB 첫 정모 — 14기 취임사]",
+    "2027년 1월 3일 (일) 제583회 DYB 첫 정모, 14기 취임사",
     "",
-    "1. 새해 인사 & 날씨",
-    "안녕하세요, DYB 여러분! 새해 복 많이 받으세요.",
-    "오늘 아침 영하 11도까지 떨어지고, 낮에도 영하 3도 안팎에 눈발까지 날리는 정말 추운 날씨인데도",
-    "2027년 첫 정모 자리를 이렇게 채워 주셔서 진심으로 감사합니다.",
-    "추운 날일수록 부상 조심하시고, 스트레칭 꼭 충분히 하고 시작하겠습니다!",
+    "안녕하세요. 새해 복 많이 받으세요.",
     "",
-    "2. 13기 운영진 감사 & 14기 취임 인사",
-    "먼저 지난 한 해 동안 DYB를 이끌어 주신 13기 운영진 분들, 정말 고생 많으셨습니다. 큰 박수 부탁드립니다!",
-    "인수인계는 모두 잘 마무리되었습니다.",
-    "올해 새롭게 14기 운영진을 맡게 되어 어깨가 무겁지만, 여러분이 일요일마다",
-    "'오길 잘했다, 재밌다' 하고 웃으며 돌아가실 수 있게 최선을 다해 운영하겠습니다.",
-    "부족한 부분이 있으면 언제든 편하게 말씀해 주세요!",
+    "눈발까지 날리는 정말 추운 날인데도",
+    "2027년 첫 정모 자리를 이렇게 채워 주셔서 감사합니다.",
+    "날이 추울수록 다치기 쉬우니",
+    "운동 시작하기 전에 스트레칭 충분히 하시고, 부상 조심하시기 바랍니다.",
     "",
-    "3. 찬조 감사 & 전승자 축하",
-    "지난 모임에 달콤한 도넛을 찬조해 주신 태기 회원님 다시 한번 감사합니다!",
-    "그리고 지난주 전승을 거두신 묘신님, 꿉스님 축하드립니다!",
-    "오늘 회비 50% 할인 적용됩니다!",
+    "먼저 2026년 한 해 DYB를 이끌어 주신",
+    "13기 운영진분들을 앞으로 모시겠습니다.",
+    "그동안의 노고에 감사하는 마음을 담아 봉투를 전달해 드리겠습니다.",
+    "정말 고생 많으셨습니다. 큰 박수 부탁드립니다!",
     "",
-    "4. 2027년 출석 신청 앱 안내",
-    "이번 정모 다음 모임부터는 새로 만든 DYB 출석 신청 앱으로 신청을 받습니다.",
-    "원활한 진행을 위해 매직 회원님께서 임시 운영진으로 함께해 주십니다.",
-    "사용법이 헷갈리시는 분은 카페 공지의 사용설명서를 참고하시거나 편하게 물어봐 주세요.",
+    "인수인계는 잘 마무리했고,",
+    "올해부터는 저희 14기 운영진이 DYB를 맡게 되었습니다.",
+    "어깨가 무겁지만, 여러분이 일요일마다",
+    "'오길 잘했다, 즐거웠다' 하시면서 웃으며 돌아가실 수 있게 최선을 다하겠습니다.",
+    "혹시 부족한 부분이 있으면 언제든 저한테 편하게 말씀해 주세요.",
     "",
-    "5. 오늘 진행 안내",
-    "1번 코트는 모든 분들이 골고루 들어가실 수 있도록 공정 배정됩니다.",
-    "부상 없이 안전하고 즐겁게 운동하겠습니다. 아래 첫 4경기 바로 들어가겠습니다!"
+    "그리고 지난 모임에 달콤한 도넛을 찬조해 주신 태기 회원님, 감사합니다.",
+    "지난주에 전승을 거두신 묘신님, 꿉스님도 축하드립니다!",
+    "",
+    "한 가지 안내드리겠습니다.",
+    "오늘 정모 다음 모임부터는 새로 만든 DYB 출석 신청 앱으로 신청을 받습니다.",
+    "원활한 진행을 위해 매직 회원님께서 임시 운영진으로 함께해 주시기로 했습니다.",
+    "사용법이 헷갈리시면 카페 공지에 있는 사용설명서를 참고하시거나",
+    "편하게 물어봐 주세요.",
+    "",
+    "올 한 해도 건강하게, 즐겁게 함께해요.",
+    "감사합니다."
   ].join("\n");
   const mcInput = document.getElementById("mcScriptInput");
   try {
-    const saved = localStorage.getItem("dyb_mc_script_v2");
+    const saved = localStorage.getItem(MC_SCRIPT_KEY);
     mcInput.value = saved !== null ? saved : DEFAULT_SCRIPT;
+    if (saved === null) {
+      // 이전 버전 키에 남아 있던 예전 기본값 정리 (새 기본값이 바로 보이도록)
+      MC_SCRIPT_OLD_KEYS.forEach((k) => localStorage.removeItem(k));
+    }
   } catch (e) {
     mcInput.value = DEFAULT_SCRIPT;
   }
   mcInput.addEventListener("input", () => {
-    try { localStorage.setItem("dyb_mc_script_v2", mcInput.value); } catch (e) {}
+    try { localStorage.setItem(MC_SCRIPT_KEY, mcInput.value); } catch (e) {}
     document.getElementById("scriptSaveNote").textContent = "저장됨 ✓";
   });
   let mcFontSize = 20;
@@ -3265,7 +3274,7 @@
   });
   document.getElementById("scriptClearBtn").addEventListener("click", () => {
     mcInput.value = "";
-    try { localStorage.setItem("dyb_mc_script_v2", ""); } catch (e) {}
+    try { localStorage.setItem(MC_SCRIPT_KEY, ""); } catch (e) {}
   });
 
   document.getElementById("regResetDoneBtn").addEventListener("click", () => {
