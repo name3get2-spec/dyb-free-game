@@ -3,10 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>DYB 대진표</title>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="DYB 자유게임">
@@ -497,6 +495,29 @@
     align-items: center;
     gap: 4px;
     min-width: 0;
+    border-radius: 11px;
+    padding: 2px;
+    border: 1.5px solid transparent;
+    transition: background-color 140ms ease-out, border-color 140ms ease-out;
+  }
+
+  .match-row.is-locked {
+    background: color-mix(in srgb, var(--rc, var(--key)) 10%, var(--card, transparent));
+    border-color: color-mix(in srgb, var(--rc, var(--key)) 45%, transparent);
+  }
+
+  .match-row.is-locked .match-num::after {
+    content: " 🔒";
+    font-size: 9px;
+  }
+
+  .match-row.is-locked .slot.filled,
+  .match-row.is-locked .slot.guest-slot {
+    cursor: default;
+  }
+
+  .match-row.is-locked .slot.blank-slot {
+    cursor: pointer;
   }
 
   .match-num {
@@ -1731,6 +1752,17 @@
   #dybAuthGate .dyb-gate-btn { display: block; width: 100%; height: 52px; margin: 12px 0 0; padding: 0; border: 0; border-radius: 12px; background: #2563eb; color: #ffffff; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer; -webkit-appearance: none; appearance: none; }
   #dybAuthGate .dyb-gate-btn:active { background: #1d4ed8; transform: scale(0.98); }
   #dybAuthGate .dyb-gate-btn:disabled { opacity: 0.6; }
+  #dybAuthGate .dyb-gate-link-btn { display: inline-block; margin: 14px auto 0; padding: 6px 10px; border: 0; background: transparent; color: #93c5fd; font-family: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  #dybAuthGate .dyb-gate-link-btn:active { opacity: 0.7; }
+  #dybAuthGate .dyb-gate-change-panel { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(148, 163, 184, 0.2); text-align: left; }
+  #dybAuthGate .dyb-gate-change-panel[hidden] { display: none; }
+  #dybAuthGate .dyb-gate-change-panel .dyb-gate-input { margin-top: 8px; height: 46px; font-size: 15px; }
+  #dybAuthGate .dyb-gate-change-panel .dyb-gate-input:first-child { margin-top: 0; }
+  #dybAuthGate .dyb-gate-change-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  #dybAuthGate .dyb-gate-btn-sub { height: 44px; margin: 0; background: #334155; color: #f1f5f9; font-size: 15px; }
+  #dybAuthGate .dyb-gate-btn-sub:active { background: #475569; }
+  #dybAuthGate .dyb-gate-change-actions .dyb-gate-btn { height: 44px; margin: 0; font-size: 15px; }
+  #dybAuthGate .dyb-gate-ok { min-height: 18px; margin: 10px 0 0; font-size: 13.5px; font-weight: 600; line-height: 1.4; color: #86efac; text-align: center; }
   #dybAuthGate .dyb-gate-error { min-height: 20px; margin: 12px 0 0; font-size: 14px; font-weight: 600; line-height: 1.4; color: #fca5a5; }
   @keyframes dybGateShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
   @media (prefers-reduced-motion: reduce) { #dybAuthGate .dyb-gate-input.dyb-gate-invalid { animation: none; } }
@@ -1742,19 +1774,51 @@
     <input class="dyb-gate-input" id="dybGateInput" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="접속 비밀번호">
     <button class="dyb-gate-btn" id="dybGateBtn" type="button">입장하기</button>
     <p class="dyb-gate-error" id="dybGateError" role="alert" aria-live="polite"></p>
+    <p class="dyb-gate-ok" id="dybGateOk" role="status" aria-live="polite"></p>
+    <button class="dyb-gate-link-btn" id="dybGateChangeToggle" type="button">비밀번호 변경</button>
+    <div class="dyb-gate-change-panel" id="dybGateChangePanel" hidden>
+      <input class="dyb-gate-input" id="dybGateCurPw" type="password" placeholder="현재 비밀번호" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="현재 비밀번호">
+      <input class="dyb-gate-input" id="dybGateNewPw" type="password" placeholder="새 비밀번호" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="새 비밀번호">
+      <input class="dyb-gate-input" id="dybGateNewPwConfirm" type="password" placeholder="새 비밀번호 확인" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="새 비밀번호 확인">
+      <div class="dyb-gate-change-actions">
+        <button class="dyb-gate-btn dyb-gate-btn-sub" id="dybGateChangeCancel" type="button">취소</button>
+        <button class="dyb-gate-btn" id="dybGateChangeSave" type="button">변경 저장</button>
+      </div>
+    </div>
   </div>
 </div>
 <script>
 (function () {
   "use strict";
   var DYB_AUTH_SALT = "9d3803a737aa56a50ab8dec93831976b";
-  var DYB_AUTH_HASH = "df1309b4550673498996ae4bcb8893c6a934ed7e42d6038d402db63b9f6bfde4";
+  var DYB_AUTH_DEFAULT_HASH = "df1309b4550673498996ae4bcb8893c6a934ed7e42d6038d402db63b9f6bfde4";
+  var DYB_AUTH_HASH_KEY = "dyb_auth_hash_v1";
   var DYB_AUTH_TOKEN_KEY = "dyb_auth_token";
+
+  function getActiveHash() {
+    try {
+      var saved = localStorage.getItem(DYB_AUTH_HASH_KEY);
+      if (saved && /^[0-9a-f]{64}$/.test(saved)) return saved;
+    } catch (e) {}
+    return DYB_AUTH_DEFAULT_HASH;
+  }
+
+  function setActiveHash(hex) {
+    try { localStorage.setItem(DYB_AUTH_HASH_KEY, hex); } catch (e) {}
+  }
 
   var gate = document.getElementById("dybAuthGate");
   var input = document.getElementById("dybGateInput");
   var btn = document.getElementById("dybGateBtn");
   var err = document.getElementById("dybGateError");
+  var okEl = document.getElementById("dybGateOk");
+  var changeToggle = document.getElementById("dybGateChangeToggle");
+  var changePanel = document.getElementById("dybGateChangePanel");
+  var curPwInput = document.getElementById("dybGateCurPw");
+  var newPwInput = document.getElementById("dybGateNewPw");
+  var newPwConfirmInput = document.getElementById("dybGateNewPwConfirm");
+  var changeCancelBtn = document.getElementById("dybGateChangeCancel");
+  var changeSaveBtn = document.getElementById("dybGateChangeSave");
   if (!gate || !input || !btn || !err) return;
 
   function lockScroll(locked) {
@@ -1775,12 +1839,24 @@
     try { sessionStorage.setItem(DYB_AUTH_TOKEN_KEY, v); } catch (e) {}
   }
 
-  // 이미 이 탭/세션에서 인증한 경우 바로 해제 (브라우저를 새로 열면 다시 입력)
-  if (storedToken() === DYB_AUTH_HASH) {
-    hideGate();
-    return;
+  function showGate() {
+    saveToken("");
+    clearMessages();
+    input.value = "";
+    gate.classList.remove("dyb-gate-hidden");
+    gate.setAttribute("aria-hidden", "false");
+    lockScroll(true);
+    try { input.focus(); } catch (e) {}
   }
-  lockScroll(true);
+
+  window.dybShowAuthGate = showGate;
+
+  // 이미 이 탭/세션에서 인증한 경우 바로 해제 (리스너는 유지해 언제든 다시 잠글 수 있음)
+  if (storedToken() === getActiveHash()) {
+    hideGate();
+  } else {
+    lockScroll(true);
+  }
 
   function utf8Bytes(str) {
     if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(str);
@@ -1876,11 +1952,12 @@
 
   function submit() {
     var value = input.value;
+    var activeHash = getActiveHash();
     btn.disabled = true;
     sha256Hex(DYB_AUTH_SALT + ":" + value).then(function (hex) {
       btn.disabled = false;
-      if (hex === DYB_AUTH_HASH) {
-        saveToken(DYB_AUTH_HASH);
+      if (hex === activeHash) {
+        saveToken(activeHash);
         err.textContent = "";
         hideGate();
       } else {
@@ -1889,6 +1966,82 @@
     }, function () {
       btn.disabled = false;
       fail();
+    });
+  }
+
+  function clearMessages() {
+    err.textContent = "";
+    if (okEl) okEl.textContent = "";
+  }
+
+  function resetChangeFields() {
+    if (curPwInput) curPwInput.value = "";
+    if (newPwInput) newPwInput.value = "";
+    if (newPwConfirmInput) newPwConfirmInput.value = "";
+  }
+
+  if (changeToggle && changePanel) {
+    changeToggle.addEventListener("click", function () {
+      clearMessages();
+      var willShow = changePanel.hidden;
+      changePanel.hidden = !willShow;
+      if (willShow && curPwInput) {
+        try { curPwInput.focus(); } catch (e) {}
+      } else {
+        resetChangeFields();
+      }
+    });
+  }
+
+  if (changeCancelBtn && changePanel) {
+    changeCancelBtn.addEventListener("click", function () {
+      clearMessages();
+      resetChangeFields();
+      changePanel.hidden = true;
+    });
+  }
+
+  if (changeSaveBtn && curPwInput && newPwInput && newPwConfirmInput) {
+    function handleSaveChange() {
+      clearMessages();
+      var curVal = curPwInput.value;
+      var newVal = newPwInput.value;
+      var confirmVal = newPwConfirmInput.value;
+      if (!curVal || !newVal || !confirmVal) {
+        err.textContent = "현재 비밀번호와 새 비밀번호 두 칸을 모두 입력해 주세요.";
+        return;
+      }
+      if (newVal !== confirmVal) {
+        err.textContent = "새 비밀번호 두 칸이 일치하지 않습니다.";
+        return;
+      }
+      var activeHash = getActiveHash();
+      changeSaveBtn.disabled = true;
+      sha256Hex(DYB_AUTH_SALT + ":" + curVal).then(function (curHex) {
+        if (curHex !== activeHash) {
+          changeSaveBtn.disabled = false;
+          err.textContent = "현재 비밀번호가 일치하지 않습니다.";
+          try { curPwInput.focus(); } catch (e) {}
+          return;
+        }
+        return sha256Hex(DYB_AUTH_SALT + ":" + newVal).then(function (newHex) {
+          changeSaveBtn.disabled = false;
+          setActiveHash(newHex);
+          saveToken("");
+          resetChangeFields();
+          changePanel.hidden = true;
+          input.value = "";
+          if (okEl) okEl.textContent = "비밀번호가 변경되었습니다. 새 비밀번호로 입장해 주세요.";
+          try { input.focus(); } catch (e) {}
+        });
+      }, function () {
+        changeSaveBtn.disabled = false;
+        err.textContent = "비밀번호 확인 중 오류가 발생했습니다.";
+      });
+    }
+    changeSaveBtn.addEventListener("click", handleSaveChange);
+    newPwConfirmInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); handleSaveChange(); }
     });
   }
 
@@ -1910,8 +2063,17 @@
     <button class="main-tab active" id="tabBtnRegular" type="button">📋 일반게임 <span class="tab-badge" id="tabBadgeReg">6R</span></button>
     <button class="main-tab" id="tabBtnFree" type="button">🏸 자유게임 <span class="tab-badge" id="tabBadgeFree">48명</span></button>
     <button class="main-tab" id="tabBtnScript" type="button">🎤 인사말</button>
+    <button class="main-tab" id="tabBtnLock" type="button" style="flex:0 0 auto;padding:0 12px;" title="잠금 / 비밀번호 변경" aria-label="잠금 및 비밀번호 변경">🔒</button>
   </div>
 </div>
+<script>
+(function(){
+  var lockBtn = document.getElementById("tabBtnLock");
+  if (lockBtn) lockBtn.addEventListener("click", function(){
+    if (typeof window.dybShowAuthGate === "function") window.dybShowAuthGate();
+  });
+})();
+</script>
 
 <section id="regularView" class="active">
   <div class="reg-topbar">
@@ -2151,6 +2313,16 @@
     1: makeEmptyRound(),
     2: makeEmptyRound(),
   };
+  // unlockedMatches: Set of `${round}-${game}` manually unlocked by double-click/tap
+  const unlockedMatches = new Set();
+  let lastLockedTap = { round: null, game: null, time: 0 };
+  function matchKey(round, game) { return `${round}-${game}`; }
+  function isMatchLocked(round, game) {
+    return isMatchFull(round, game) && !unlockedMatches.has(matchKey(round, game));
+  }
+  function clearMatchUnlockIfOpen(round, game) {
+    if (!isMatchFull(round, game)) unlockedMatches.delete(matchKey(round, game));
+  }
 
   function getRounds() {
     return Array.from({ length: roundCount }, (_, i) => i + 1);
@@ -2458,8 +2630,9 @@
         const count = slots.filter(Boolean).length;
         if (count > 0) filledGames++;
         filledPlayers += slots.filter(x => x && x !== BLANK).length;
+        const locked = isMatchLocked(round, gIdx);
         return `
-          <div class="match-row">
+          <div class="match-row${locked ? ' is-locked' : ''}" data-round="${round}" data-game="${gIdx}" title="${locked ? '더블클릭하면 잠금이 풀려 사람 교체가 가능합니다' : ''}">
             <div class="match-num">${gIdx + 1}</div>
             <div class="team">
               ${slotHtml(round, gIdx, 0, slots[0], nextSlot)}
@@ -2535,6 +2708,7 @@
       e.stopPropagation();
       const r = Number(clearBtn.dataset.clearRound);
       boards[r] = makeEmptyRound();
+      for (let g = 0; g < MAX_GAMES; g++) unlockedMatches.delete(matchKey(r, g));
       if (targetSlot && targetSlot.round === r) targetSlot = null;
       renderAll();
       showToast(`${r}번 자유게임 대진을 비웠어요.`);
@@ -2545,6 +2719,21 @@
     if (card) {
       const r = Number(card.dataset.round);
       if (r !== targetRound) setTargetRound(r);
+    }
+  });
+
+  // Double-click/tap on a locked match row unlocks it for player replacement
+  roundsCarousel.addEventListener('dblclick', e => {
+    const row = e.target.closest('.match-row');
+    if (!row) return;
+    const r = Number(row.dataset.round);
+    const g = Number(row.dataset.game);
+    if (!isMatchFull(r, g)) return;
+    const k = matchKey(r, g);
+    if (!unlockedMatches.has(k)) {
+      unlockedMatches.add(k);
+      renderAll();
+      showToast(`${r}번 ${g + 1}경기 잠금 해제! 사람 교체가 가능해요.`);
     }
   });
 
@@ -2615,11 +2804,13 @@
     const game = Number(slot.dataset.game);
     const slotIdx = Number(slot.dataset.slot);
     const name = boards[round][game][slotIdx];
+    const locked = isMatchLocked(round, game);
     dragState = {
       name,
       round,
       game,
       slot: slotIdx,
+      locked,
       el: slot,
       startX: e.clientX,
       startY: e.clientY,
@@ -2630,6 +2821,7 @@
 
   document.addEventListener('pointermove', e => {
     if (!dragState || e.pointerId !== dragState.pointerId || !dragState.name) return;
+    if (dragState.locked && dragState.name !== BLANK) return;
     const dx = e.clientX - dragState.startX;
     const dy = e.clientY - dragState.startY;
     if (!dragState.active && Math.hypot(dx, dy) > 7) {
@@ -2664,10 +2856,20 @@
       const under = document.elementFromPoint(e.clientX, e.clientY);
       const targetSlotEl = under ? under.closest('.slot') : null;
       if (targetSlotEl) {
+        const dstR = Number(targetSlotEl.dataset.round);
+        const dstG = Number(targetSlotEl.dataset.game);
+        const dstS = Number(targetSlotEl.dataset.slot);
+        const dstName = boards[dstR][dstG][dstS];
+        if (isMatchLocked(dstR, dstG) && dstName !== BLANK) {
+          showToast(`${dstR}번 ${dstG + 1}경기는 잠겨 있어요. 더블클릭으로 풀어 주세요.`, true);
+          return;
+        }
         moveOrSwap(
           { round: ds.round, game: ds.game, slot: ds.slot },
-          { round: Number(targetSlotEl.dataset.round), game: Number(targetSlotEl.dataset.game), slot: Number(targetSlotEl.dataset.slot) }
+          { round: dstR, game: dstG, slot: dstS }
         );
+        clearMatchUnlockIfOpen(ds.round, ds.game);
+        clearMatchUnlockIfOpen(dstR, dstG);
       }
       return;
     }
@@ -2677,39 +2879,57 @@
     if (!ds.name) {
       targetRound = ds.round;
       targetSlot = { round: ds.round, game: ds.game, slot: ds.slot };
-      document.querySelectorAll('.target-btn').forEach(btn => {
-        btn.classList.toggle('active', Number(btn.dataset.target) === ds.round);
-      });
-      ROUNDS.forEach(num => {
-        document.getElementById(`roundCard-${num}`).classList.toggle('active-round', num === ds.round);
+      getRounds().forEach(num => {
+        const cardEl = document.getElementById(`roundCard-${num}`);
+        if (cardEl) cardEl.classList.toggle('active-round', num === ds.round);
       });
       renderAll();
       return;
     }
 
-    // 2) BLANK slot -> toggle select so next player tap fills it!
+    // 2) BLANK slot -> ALWAYS select (even when locked!) so tapping a player replaces it
     if (ds.name === BLANK) {
-      if (isRoundBlankSelected() && targetSlot.round === ds.round && targetSlot.game === ds.game && targetSlot.slot === ds.slot) {
-        // second tap removes blank
-        boards[ds.round][ds.game][ds.slot] = null;
-        targetSlot = null;
+      const alreadySelected = isRoundBlankSelected() && targetSlot.round === ds.round && targetSlot.game === ds.game && targetSlot.slot === ds.slot;
+      if (alreadySelected) {
+        if (ds.locked) {
+          targetSlot = null;
+          showToast('공란 선택을 취소했어요.');
+        } else {
+          boards[ds.round][ds.game][ds.slot] = null;
+          clearMatchUnlockIfOpen(ds.round, ds.game);
+          targetSlot = null;
+        }
       } else {
         targetRound = ds.round;
         targetSlot = { round: ds.round, game: ds.game, slot: ds.slot };
-        document.querySelectorAll('.target-btn').forEach(btn => {
-          btn.classList.toggle('active', Number(btn.dataset.target) === ds.round);
+        getRounds().forEach(num => {
+          const cardEl = document.getElementById(`roundCard-${num}`);
+          if (cardEl) cardEl.classList.toggle('active-round', num === ds.round);
         });
-        ROUNDS.forEach(num => {
-          document.getElementById(`roundCard-${num}`).classList.toggle('active-round', num === ds.round);
-        });
-        showToast('넣을 사람 이름을 탭하면 공란이 바뀝니다! (한 번 더 탭하면 삭제)');
+        showToast(ds.locked ? '공란 선택됨! 넣을 사람 이름을 탭하면 바로 바뀌어요.' : '넣을 사람 이름을 탭하면 공란이 바뀝니다! (한 번 더 탭하면 삭제)');
       }
       renderAll();
       return;
     }
 
-    // 3) Regular filled slot -> remove player
+    // 3) Locked filled/guest slot -> prevent removal; double-tap/double-click unlocks
+    if (ds.locked) {
+      const now = Date.now();
+      if (lastLockedTap.round === ds.round && lastLockedTap.game === ds.game && now - lastLockedTap.time < 380) {
+        lastLockedTap = { round: null, game: null, time: 0 };
+        unlockedMatches.add(matchKey(ds.round, ds.game));
+        renderAll();
+        showToast(`${ds.round}번 ${ds.game + 1}경기 잠금 해제! 사람 교체가 가능해요.`);
+        return;
+      }
+      lastLockedTap = { round: ds.round, game: ds.game, time: now };
+      showToast('4명 완료된 칸은 잠겨 있어요. 더블클릭(두 번 탭)하면 풀려요.');
+      return;
+    }
+
+    // 4) Regular filled slot -> remove player
     boards[ds.round][ds.game][ds.slot] = null;
+    clearMatchUnlockIfOpen(ds.round, ds.game);
     if (targetSlot && targetSlot.round === ds.round && targetSlot.game === ds.game && targetSlot.slot === ds.slot) {
       targetSlot = null;
     }
@@ -2732,6 +2952,7 @@
     viewStartRound = 1;
     targetRound = 1;
     targetSlot = null;
+    unlockedMatches.clear();
     boards = { 1: makeEmptyRound(), 2: makeEmptyRound() };
     resetBar.classList.remove('open');
     renderAll();
@@ -2744,6 +2965,7 @@
     viewStartRound = 1;
     targetRound = 1;
     targetSlot = null;
+    unlockedMatches.clear();
     boards = { 1: makeEmptyRound(), 2: makeEmptyRound() };
     resetBar.classList.remove('open');
     renderAll();
@@ -3590,24 +3812,5 @@
 })();
 </script>
 
-<script>
-/* 오프라인 캐시 해제: 기존 Service Worker 등록과 캐시를 모두 제거하고 항상 온라인에서 최신 버전을 불러옵니다. */
-(function () {
-  try {
-    if ('serviceWorker' in navigator && typeof navigator.serviceWorker.getRegistrations === 'function') {
-      navigator.serviceWorker.getRegistrations().then(function (regs) {
-        regs.forEach(function (reg) { reg.unregister().catch(function () {}); });
-      }).catch(function () {});
-    }
-  } catch (e) {}
-  try {
-    if (window.caches && typeof window.caches.keys === 'function') {
-      window.caches.keys().then(function (keys) {
-        keys.forEach(function (key) { window.caches.delete(key).catch(function () {}); });
-      }).catch(function () {});
-    }
-  } catch (e) {}
-})();
-</script>
 </body>
 </html>
