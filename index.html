@@ -3,8 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>DYB 대진표</title>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="DYB 자유게임">
@@ -3809,6 +3811,26 @@
   });
 
   buildFromRaw(SAMPLE_ROUNDS);
+})();
+</script>
+
+<script>
+/* 오프라인 캐시 해제: 기존 Service Worker 등록과 캐시를 모두 제거하고 항상 온라인에서 최신 버전을 불러옵니다. */
+(function () {
+  try {
+    if ('serviceWorker' in navigator && typeof navigator.serviceWorker.getRegistrations === 'function') {
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (reg) { reg.unregister().catch(function () {}); });
+      }).catch(function () {});
+    }
+  } catch (e) {}
+  try {
+    if (window.caches && typeof window.caches.keys === 'function') {
+      window.caches.keys().then(function (keys) {
+        keys.forEach(function (key) { window.caches.delete(key).catch(function () {}); });
+      }).catch(function () {});
+    }
+  } catch (e) {}
 })();
 </script>
 
