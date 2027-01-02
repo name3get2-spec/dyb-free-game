@@ -1448,11 +1448,11 @@
   .reg-match-row {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
     background: var(--fill);
     border: 2.5px solid transparent;
     border-radius: 14px;
-    padding: 10px 11px;
+    padding: 9px 12px;
     transition: border-color 140ms ease, background 140ms ease;
   }
   .reg-match-row.is-court1:not(.is-done):not(.is-locked) {
@@ -1486,21 +1486,40 @@
   .court-pick-group {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
+    gap: 2px;
     background: var(--card);
     padding: 2px;
-    border-radius: 9px;
+    border-radius: 8px;
+  }
+  /* 안 A 균형 슬림: 클릭 불가한 ★ 1코트 배지는 래퍼 박스 없이 알약형 배지로만 표시 */
+  .court-pick-group:has(.fixed-c1) {
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
   }
   .cp-btn {
-    min-width: 44px;
-    min-height: 44px;
-    border-radius: 7px;
-    font-size: 13px;
+    position: relative;
+    min-width: 28px;
+    height: 24px;
+    min-height: 24px;
+    padding: 0;
+    border-radius: 6px;
+    font-size: 11.5px;
     font-weight: 800;
+    line-height: 1;
     color: var(--quiet);
     display: inline-flex;
     align-items: center;
     justify-content: center;
+  }
+  /* 터치 히트영역은 세로로만 살짝 확장 (보이는 칩 크기는 24px 유지) */
+  .cp-btn:not(.fixed-c1):not(:disabled)::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -6px;
+    bottom: -6px;
   }
   .cp-btn.selected { background: #16304B; color: #FFFFFF; }
   
@@ -1509,9 +1528,11 @@
   .cp-btn.fixed-c1 {
     background: #F59E0B;
     color: #FFFFFF;
-    min-width: 56px;
-    padding: 0 7px;
-    font-size: 12px;
+    min-width: 0;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    line-height: 1;
     cursor: default;
   }
   .cp-btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -1519,10 +1540,12 @@
 
   .mr-right { display: flex; align-items: center; gap: 4px; }
   .mr-act-btn {
-    min-height: 44px;
-    padding: 0 10px;
+    height: 28px;
+    min-height: 28px;
+    padding: 0 12px;
     border-radius: 8px;
-    font-size: 12.5px;
+    font-size: 12px;
+    line-height: 1;
     font-weight: 800;
     display: inline-flex;
     align-items: center;
@@ -1546,7 +1569,7 @@
     justify-content: center;
     gap: 6px;
     cursor: pointer;
-    padding: 4px 0 2px;
+    padding: 0 0 1px;
   }
   .mr-team {
     flex: 1;
@@ -1815,7 +1838,8 @@ button,input,select,textarea{font-family:inherit}
 .reg-round-header{background:var(--banner);color:#fff}
 
 /* 버튼 */
-.btn,.reg-btn,.round-mini-btn,.toggle-tray-btn,.carousel-btn,.mr-act-btn,.filter-toggle{background:var(--surface-pure);color:var(--text);border:1.5px solid var(--field-line);border-radius:12px;font-weight:700;box-shadow:none}
+.btn,.reg-btn,.round-mini-btn,.toggle-tray-btn,.carousel-btn,.filter-toggle{background:var(--surface-pure);color:var(--text);border:1.5px solid var(--field-line);border-radius:12px;font-weight:700;box-shadow:none}
+.mr-act-btn{background:var(--surface-pure);color:var(--text);border:1.5px solid var(--field-line);border-radius:8px;font-weight:700;box-shadow:none}
 .btn.primary,.reg-btn.primary{background:var(--accent);color:var(--on-accent);border:1.5px solid var(--btn-edge);min-height:44px;padding:0 16px;font-size:15px;font-weight:800;box-shadow:0 3px 0 var(--btn-edge)}
 .btn.primary:active,.reg-btn.primary:active{transform:translateY(2px);box-shadow:0 1px 0 var(--btn-edge)}
 .btn.danger{background:#fdecea;color:#c92a2a;border-color:#c92a2a}
