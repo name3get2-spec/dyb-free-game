@@ -2596,6 +2596,11 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
   const MAX_GAMES = 16;
   const BLANK = '__BLANK__';
   const GUEST = '__GUEST__';
+
+  // P0-3: 서버의 첫 live 스냅샷을 받기 전에는 입력을 잠근다 (보기·열기는 정상)
+  function syncLocked() {
+    return typeof window.__dybSyncBlocked === "function" && window.__dybSyncBlocked("free_state");
+  }
   const ROUND_COLORS = [
     { c: 'var(--r1)', soft: 'var(--r1-soft)' },
     { c: 'var(--r2)', soft: 'var(--r2-soft)' },
@@ -2862,6 +2867,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
 
   // Auto-assign on single click/tap (handles replacing selected BLANK or filling next empty slot)
   function assignNext(name) {
+    if (syncLocked()) return;
     const useRound = targetSlot ? targetSlot.round : targetRound;
     const isBlankReplace = isRoundBlankSelected();
 
@@ -2895,6 +2901,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
   }
 
   function insertBlank() {
+    if (syncLocked()) return;
     const next = findNextEmptySlot(targetRound);
     if (!next) {
       showToast(`${targetRound}번 자유게임 16경기가 모두 찼어요!`, true);
@@ -2907,6 +2914,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
   }
 
   function insertGuest() {
+    if (syncLocked()) return;
     const useRound = targetSlot ? targetSlot.round : targetRound;
     const next = findNextEmptySlot(useRound);
     if (!next) {
@@ -2975,6 +2983,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
 
   // Add new game round (3, 4, 5...)
   document.getElementById('addRoundBtn').addEventListener('click', () => {
+    if (syncLocked()) return;
     roundCount += 1;
     boards[roundCount] = makeEmptyRound();
     targetRound = roundCount;
@@ -3165,6 +3174,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     const clearConfirm = e.target.closest('[data-clear-confirm]');
     if (clearConfirm) {
       e.stopPropagation();
+      if (syncLocked()) return;
       const r = Number(clearConfirm.dataset.clearConfirm);
       pendingClearRound = null;
       boards[r] = makeEmptyRound();
@@ -3195,6 +3205,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     if (!row) return;
     const r = Number(row.dataset.round);
     const g = Number(row.dataset.game);
+    if (syncLocked()) return;
     if (!isMatchFull(r, g)) return;
     const k = matchKey(r, g);
     if (!unlockedMatches.has(k)) {
@@ -3212,6 +3223,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     renderAll();
   });
   document.getElementById('deleteBlankBtn').addEventListener('click', () => {
+    if (syncLocked()) return;
     if (isRoundBlankSelected()) {
       boards[targetSlot.round][targetSlot.game][targetSlot.slot] = null;
       targetSlot = null;
@@ -3336,6 +3348,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
       const under = document.elementFromPoint(e.clientX, e.clientY);
       const targetSlotEl = under ? under.closest('.slot') : null;
       if (targetSlotEl) {
+        if (syncLocked()) { if (typeof window.__dybApplyPendingRemote === 'function') window.__dybApplyPendingRemote('free_state'); return; }
         const dstR = Number(targetSlotEl.dataset.round);
         const dstG = Number(targetSlotEl.dataset.game);
         const dstS = Number(targetSlotEl.dataset.slot);
@@ -3376,6 +3389,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
           targetSlot = null;
           showToast('공란 선택을 취소했어요.');
         } else {
+          if (syncLocked()) return;
           boards[ds.round][ds.game][ds.slot] = null;
           clearMatchUnlockIfOpen(ds.round, ds.game);
           targetSlot = null;
@@ -3398,6 +3412,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
       const now = Date.now();
       if (lastLockedTap.round === ds.round && lastLockedTap.game === ds.game && now - lastLockedTap.time < 380) {
         lastLockedTap = { round: null, game: null, time: 0 };
+        if (syncLocked()) return;
         unlockedMatches.add(matchKey(ds.round, ds.game));
         renderAll();
         showToast(`${ds.round}번 ${ds.game + 1}경기 잠금 해제! 사람 교체가 가능해요.`);
@@ -3411,6 +3426,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     // 4) Regular filled slot -> remove player
     // (스크롤하려고 오래 누르고 있던 손가락이면 삭제하지 않는다)
     if (Date.now() - (ds.startTime || 0) > 900) return;
+    if (syncLocked()) return;
     boards[ds.round][ds.game][ds.slot] = null;
     clearMatchUnlockIfOpen(ds.round, ds.game);
     if (targetSlot && targetSlot.round === ds.round && targetSlot.game === ds.game && targetSlot.slot === ds.slot) {
@@ -3434,6 +3450,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     resetBar.classList.remove('open');
   });
   document.getElementById('confirmResetGamesBtn').addEventListener('click', () => {
+    if (syncLocked()) return;
     pendingClearRound = null;
     roundCount = 2;
     viewStartRound = 1;
@@ -3447,6 +3464,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     showToast('초기화 완료! 1·2번 자유게임만 남겼어요.');
   });
   document.getElementById('confirmResetAllBtn').addEventListener('click', () => {
+    if (syncLocked()) return;
     pendingClearRound = null;
     players = [];
     roundCount = 2;
@@ -3533,6 +3551,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     rosterInput.value = [...base, ...extras].sort(koSort).join('\n');
   });
   document.getElementById('applyRosterBtn').addEventListener('click', () => {
+    if (syncLocked()) return;
     const parsed = parseRoster(rosterInput.value);
     // 창을 연 뒤 다른 기기에서 명단이 바뀌었으면 한 번 더 확인받는다
     const changedSinceOpen = !!(rosterOpenPlayers && JSON.stringify(players) !== JSON.stringify(rosterOpenPlayers));
@@ -3727,6 +3746,43 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
   const REG_STATE_KEY = "dyb_reg_state_v1";
   const REG_STATE_VERSION = 1;
   const FREE_STATE_KEY_FOR_SIG = "dyb_free_state_v1";
+
+  // P0-3: 서버의 첫 live 스냅샷을 받기 전에는 입력을 잠근다 (보기·열기는 정상)
+  function syncLocked() {
+    return typeof window.__dybSyncBlocked === "function" && window.__dybSyncBlocked("regular_state");
+  }
+  // ★1코트 고정 규칙(0-기준 경기 번호): 1R 1·5·9 / 2R 2·6·10 / 3R 3·7·11 / 4·5·6R 4·8·12
+  const FIXED_C1 = { 0: [0, 4, 8], 1: [1, 5, 9], 2: [2, 6, 10], 3: [3, 7, 11], 4: [3, 7, 11], 5: [3, 7, 11] };
+
+  // P1-1: 옛 court1Fixed 캐시·서버 값이 새 규칙을 덮지 않도록 고정 라운드의 court1Fixed(와 표시용 코트 번호)를
+  // 규칙 기준으로 안전 정규화한다. 선수(t1/t2)·완료(done)·확정(locked)은 절대 건드리지 않는다.
+  function normalizeCourt1Rule() {
+    let changed = false;
+    regRounds.forEach((r, rIdx) => {
+      const rule = FIXED_C1[rIdx];
+      if (!rule) return;
+      for (let wIdx = 0; wIdx < 3; wIdx++) {
+        const w = wIdx * 4;
+        if (w >= r.matches.length) break;
+        const target = rule[wIdx];
+        if (target === undefined || target >= r.matches.length) continue;
+        const end = Math.min(r.matches.length, w + 4);
+        for (let i = w; i < end; i++) {
+          const want = (i === target);
+          if (!!r.matches[i].court1Fixed !== want) { r.matches[i].court1Fixed = want; changed = true; }
+        }
+        let nextC = 2;
+        for (let i = w; i < end; i++) {
+          const m = r.matches[i];
+          if (m.locked || m.court1Fixed) continue;
+          if (m.assignedCourt !== nextC) { m.assignedCourt = nextC; changed = true; }
+          nextC = nextC >= 4 ? 2 : nextC + 1;
+        }
+        if (r.matches[target].assignedCourt !== 1) { r.matches[target].assignedCourt = 1; changed = true; }
+      }
+    });
+    return changed;
+  }
   let regAllowSave = false;
   let regCurrentSig = "";
   let lastRawRounds = null;
@@ -3824,7 +3880,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     if (!wasAllowSave) {
       // 페이지를 새로 열었을 때(최초 빌드)만 저장본을 복원한다.
       // 사용자가 [대진표 넣기]로 직접 적용한 경우엔 새 대진으로 시작한다.
-      restoreRegState();
+      if (restoreRegState()) normalizeCourt1Rule();
       // 자유게임 연동:
       // - 저장된 자유게임 상태가 이 대진표와 같은 회차(sig 동일)이면 그대로 유지
       // - 다른 회차의 저장본이면 새 명단으로 초기화
@@ -3885,10 +3941,8 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
           if (!r.matches[i].locked) cands.push(i);
         }
         if (lockedIdx < 0 && cands.length) {
-          // Fixed seed pattern for Rounds 1~6 (0-indexed match numbers!):
-          // 1R: 1, 5, 9 ([0, 4, 8]) | 2R: 2, 6, 10 ([1, 5, 9]) | 3R: 3, 7, 11 ([2, 6, 10])
-          // 4R·5R·6R: 4, 8, 12 ([3, 7, 11])
-          const FIXED_C1 = { 0: [0, 4, 8], 1: [1, 5, 9], 2: [2, 6, 10], 3: [3, 7, 11], 4: [3, 7, 11], 5: [3, 7, 11] };
+          // Fixed seed pattern for Rounds 1~6 (0-indexed match numbers) — 상단 공통 FIXED_C1 규칙 사용
+          // 1R: 1, 5, 9 | 2R: 2, 6, 10 | 3R: 3, 7, 11 | 4R·5R·6R: 4, 8, 12
           const wIdx = Math.floor(w / 4);
           const fixedTarget = FIXED_C1[rIdx] ? FIXED_C1[rIdx][wIdx] : undefined;
           if (fixedTarget !== undefined && cands.includes(fixedTarget)) {
@@ -4188,6 +4242,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
               bc.textContent = `${cNum}`;
               bc.addEventListener("click", (e) => {
                 e.stopPropagation();
+                if (syncLocked()) return;
                 if (m.locked) return;
                 m.assignedCourt = (m.assignedCourt === cNum ? null : cNum);
                 renderReg();
@@ -4207,6 +4262,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
             lockBtn.textContent = "🔒 풀기";
             lockBtn.addEventListener("click", (e) => {
               e.stopPropagation();
+              if (syncLocked()) return;
               m.locked = false;
               renderReg();
             });
@@ -4218,6 +4274,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
             doneBtn.textContent = m.done ? "✓ 완료" : "완료";
             doneBtn.addEventListener("click", (e) => {
               e.stopPropagation();
+              if (syncLocked()) return;
               m.done = !m.done;
               renderReg();
             });
@@ -4230,6 +4287,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
               confBtn.textContent = "확정";
               confBtn.addEventListener("click", (e) => {
                 e.stopPropagation();
+                if (syncLocked()) return;
                 m.locked = true;
                 renderReg();
               });
@@ -4398,6 +4456,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     regResetDoneBar.classList.remove("open");
   });
   document.getElementById("regResetDoneConfirmBtn").addEventListener("click", () => {
+    if (syncLocked()) return;
     regRounds.forEach(r => r.matches.forEach(m => { if (!m.locked) m.done = false; }));
     regResetDoneBar.classList.remove("open");
     renderReg();
@@ -4415,6 +4474,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     ).join("\n\n");
   });
   function applyBracketFromInput() {
+    if (syncLocked()) return;
     const errEl = document.getElementById("bracketErr");
     const parsed = parseBracketText(document.getElementById("bracketInput").value);
     if (!parsed.length) {
@@ -4497,6 +4557,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
   c1Modal.addEventListener("click", e => { if (e.target === c1Modal) c1Modal.classList.remove("open"); });
   document.querySelectorAll("#court1PerRoundBtns .reg-rpill").forEach(btn => {
     btn.addEventListener("click", () => {
+      if (syncLocked()) return;
       court1PerRoundSetting = btn.dataset.c1;
       assignCourt1Fairly();
       renderCourt1Stats();
@@ -4504,6 +4565,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     });
   });
   const _rcb = document.getElementById("reassignCourt1Btn"); if (_rcb) _rcb.addEventListener("click", () => {
+    if (syncLocked()) return;
     assignCourt1Fairly();
     renderCourt1Stats();
     renderReg();
@@ -4608,6 +4670,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
   document.getElementById("closeSubModalBtn").addEventListener("click", closeSubModal);
   subModal.addEventListener("click", e => { if (e.target === subModal) closeSubModal(); });
   document.getElementById("subApplyOneBtn").addEventListener("click", () => {
+    if (syncLocked()) return;
     const newName = subInput.value.trim();
     if (!subContext) return;
     if (!newName) { showSubWarn("새로 넣을 선수 이름을 입력하거나 아래 참석자에서 선택해 주세요."); return; }
@@ -4636,6 +4699,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     renderReg();
   });
   document.getElementById("subApplyFutureBtn").addEventListener("click", () => {
+    if (syncLocked()) return;
     const newName = subInput.value.trim();
     if (!subContext) return;
     if (!newName) { showSubWarn("새로 넣을 선수 이름을 입력하거나 아래 참석자에서 선택해 주세요."); return; }
@@ -4751,6 +4815,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
         mm.assignedCourt = (sm2.assignedCourt === null || sm2.assignedCourt === undefined) ? null : Number(sm2.assignedCourt);
       }
     }
+    normalizeCourt1Rule();
     renderReg();
     return true;
   }
@@ -4790,7 +4855,8 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
 (function () {
   const KEY = "dyb_schedule_v1";
   const TYPES = { regular: "정모", wed: "수요벙개", etc: "기타" };
-  const REGULAR_BASE = 584; // 2027-01-03 정모 = 제584회, 날짜순으로 자동 증가(중간 삭제 시 자동 당김)
+  const REGULAR_BASE = 584; // 2027-01-03 정모 = 제584회 (기준 날짜)
+  const REGULAR_ANCHOR_DATE = "2027-01-03"; // P2-1: 이 날짜가 항상 제584회 — 앞선 날짜 정모가 추가돼도 밀리지 않는다
   const SCHED_SYNC_TEXT = { connecting: "연결 중", live: "실시간", offline: "오프라인" };
   // Firebase 실시간 동기화 구성 (Firebase 웹 앱의 공개 클라이언트 설정 — 비밀 키 아님)
   const FIREBASE_CONFIG = {
@@ -4933,6 +4999,27 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
   const SEEDED_KEY = "dyb_schedule_seeded_v1";
   function seededBefore() { try { return localStorage.getItem(SEEDED_KEY) === "1"; } catch (e) { return true; } }
   function markSeeded() { try { localStorage.setItem(SEEDED_KEY, "1"); } catch (e) {} }
+
+  // ── P1-3: 서버 일정이 비거나 일부 빠져도 화면이 텅 비지 않게 기본 일정(SEED)과 안전 병합 ──
+  // 사용자가(또는 다른 기기가) 지운 항목은 삭제 마커(tombstone)로 남겨 기본 일정에서 되살리지 않는다.
+  const TOMB_KEY = "dyb_schedule_tomb_v1";
+  const KNOWN_KEY = "dyb_schedule_known_v1";
+  function readIdList(key) { try { var a = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function writeIdList(key, setObj) { try { localStorage.setItem(key, JSON.stringify(Array.from(setObj))); } catch (e) {} }
+  let tombstones = new Set(readIdList(TOMB_KEY));       // 지워진 일정 id (되살리지 않음)
+  let knownServerIds = new Set(readIdList(KNOWN_KEY));  // 서버 스냅샷에서 마지막으로 본 일정 id
+  function seedClone(e) { return { id: e.id, title: e.title, date: e.date, start: e.start || "", end: e.end || "", place: e.place || "", type: e.type, memo: e.memo || "" }; }
+  function withSeedFallback(list) {
+    if (list.length && isLegacyDefault(list)) {
+      // 예전 기본 시드 3건만 있는 서버 → 2027년 전체 기본 일정 기준으로 보여 준다 (지운 것은 빼고)
+      return SEED.filter(function (e) { return !tombstones.has(e.id); }).map(seedClone);
+    }
+    const have = {};
+    list.forEach(function (e) { have[e.id] = true; });
+    const out = list.slice();
+    SEED.forEach(function (e) { if (!have[e.id] && !tombstones.has(e.id)) out.push(seedClone(e)); });
+    return out;
+  }
   // 예전 기본 시드 3건(수정 없이 그대로 남은 캐시)은 2027년 전체 시드로 한 번 바꿔 준다
   function isLegacyDefault(list) {
     if (list.length !== 3) return false;
@@ -5013,7 +5100,14 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
       const ev = fromDoc(docSnap.id, docSnap.data() || {});
       if (valid(ev)) list.push(ev);
     });
-    events = list;
+    // 서버에서 사라진 항목 = 다른 기기에서 삭제 → 삭제 마커로 남긴다 (기본 일정으로 되살리지 않도록)
+    const ids = new Set(list.map(function (e) { return e.id; }));
+    if (knownServerIds.size) knownServerIds.forEach(function (id) { if (!ids.has(id)) tombstones.add(id); });
+    ids.forEach(function (id) { tombstones.delete(id); });
+    knownServerIds = ids;
+    writeIdList(TOMB_KEY, tombstones);
+    writeIdList(KNOWN_KEY, knownServerIds);
+    events = withSeedFallback(list);
     save(events);
     markSeeded();
     render();
@@ -5077,23 +5171,9 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
           }
           retryDelay = 2000;
           setNote("");
-          if (snap.empty) {
-            if (!seeded && !seededBefore()) {
-              // 서버가 진짜 빈 컬렉션일 때 한 번만 기본 시드 3건 등록
-              seeded = true;
-              markSeeded();
-              const batch = fs.batch();
-              SEED.forEach(function (e) { batch.set(col.doc(e.id), toDoc(e)); });
-              batch.commit().catch(function (err) {
-                setNote("기본 일정을 서버에 등록하지 못했어요." + (err && err.code ? " (" + String(err.code).split("/").pop() + ")" : ""));
-              });
-            } else {
-              // 마지막 일정이 삭제된 경우(빈 스냅샷)도 그대로 반영
-              applySnapshot(snap);
-            }
-          } else {
-            applySnapshot(snap);
-          }
+          // P1-3: 서버가 비었거나(마지막 삭제) 일부만 있어도 applySnapshot이 기본 일정과 안전 병합한다.
+          // 지운 항목은 삭제 마커로 남아 되살아나지 않고, 서버로 자동 재등록(쓰기)하지도 않는다.
+          applySnapshot(snap);
           seeded = true;
           setSync("live");
         }, function (err) {
@@ -5123,15 +5203,22 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
   }
 
   const sorted = () => events.slice().sort((a, b) => (a.date + (a.start || "")).localeCompare(b.date + (b.start || "")));
-  // 정모 회차 자동 계산: 날짜순 정모 목록에서 584 + index. 문서에는 회차를 박지 않고 화면에서 실시간 계산한다.
-  function roundTitle(ev, index) {
+  // 정모 회차 자동 계산 (P2-1): 2027-01-03을 기준(제584회)으로 고정한다.
+  //  - 기준일 이후: 584 + (기준일부터의 순번) — 중간 정모를 삭제하면 뒤 회차가 당겨진다
+  //  - 기준일 이전: 584 - (뒤에서부터의 역순번) — 앞선 날짜 정모를 추가해도 2027-01-03은 늘 제584회
+  function roundTitle(ev, num) {
     let base = String(ev.title || "").replace(/^\s*제?\s*\d+\s*회\s*/, "").trim();
     if (!base) base = "정모";
-    return "제" + (REGULAR_BASE + index) + "회 " + base;
+    return "제" + num + "회 " + base;
   }
   function regularTitleMap(list) {
     const map = {};
-    list.filter(function (e) { return e.type === "regular"; }).forEach(function (e, i) { map[e.id] = roundTitle(e, i); });
+    const regs = list.filter(function (e) { return e.type === "regular"; })
+      .slice().sort(function (a, b) { return (a.date + (a.start || "")).localeCompare(b.date + (b.start || "")); });
+    const before = regs.filter(function (e) { return e.date < REGULAR_ANCHOR_DATE; });
+    const after = regs.filter(function (e) { return e.date >= REGULAR_ANCHOR_DATE; });
+    before.forEach(function (e, i) { map[e.id] = roundTitle(e, REGULAR_BASE - (before.length - i)); });
+    after.forEach(function (e, i) { map[e.id] = roundTitle(e, REGULAR_BASE + i); });
     return map;
   }
   function el(tag, cls, text) {
@@ -5251,6 +5338,8 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
   function saveItem(item) {
     const isEdit = !!editingId && editingId === item.id;
     const commitLocal = function () {
+      tombstones.delete(item.id);
+      writeIdList(TOMB_KEY, tombstones);
       const next = events.filter(x => x.id !== item.id).concat(item);
       if (!save(next)) { $("scErr").textContent = "이 기기에 저장하지 못했어요."; return; }
       events = next;
@@ -5290,6 +5379,10 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     const next = events.filter(x => x.id !== id);
     if (!save(next)) { $("scErr").textContent = "이 기기에 저장하지 못했어요."; return; }
     events = next;
+    tombstones.add(id);
+    knownServerIds.delete(id);
+    writeIdList(TOMB_KEY, tombstones);
+    writeIdList(KNOWN_KEY, knownServerIds);
     closeModal();
     render();
     writeCloud("delete", id);
@@ -5495,6 +5588,13 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
   var base = {};            // id -> 이 기기 로컬 상태가 기준으로 삼는 공통 조상(문자열)
   var lastServer = {};      // id -> 서버에서 마지막으로 받은/확인한 payload 문자열
   var bootBase = {};
+  var pendingSync = {};        // id -> 아직 서버로 못 보낸 로컬 변경이 있음 (P0-2)
+  var flushRetryTimers = {};   // id -> 저장 실패 후 지수 백오프 재시도 타이머 (P0-2)
+  var retryCount = {};         // id -> 연속 저장 실패 횟수
+  var deferredRebase = {};     // id -> 드래그 중 미뤄 둔 '보낸 것 + 새 델타' 재구성 결과 (P0-1)
+  var lastMergeMoved = [];     // 마지막 mergeFreeState가 다음 빈칸으로 옮긴 이름들 (P1-2 안내용)
+  var PENDING_KEY = "dyb_pending_v1";
+  var RETRY_MIN = 2000, RETRY_MAX = 30000;
 
   function apiFor(id) {
     if (id === "free_state") return window.__dybFreeSync || null;
@@ -5521,6 +5621,55 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     bootBase[id] = s0;
     base[id] = s0;
   });
+
+  // P0-2: 새로고침 전에 서버로 못 보낸 변경(공통 조상 b + 로컬 l)이 있으면 그 조상을 되살려
+  // 첫 live 스냅샷이 오면 서버 상태와 3-way 병합해 다시 보낸다.
+  (function () {
+    var stored = {};
+    try { stored = JSON.parse(localStorage.getItem(PENDING_KEY) || "{}") || {}; } catch (e) { stored = {}; }
+    var dirty = false;
+    IDS.forEach(function (id) {
+      var e = stored[id];
+      if (!e || typeof e.b !== "string" || typeof e.l !== "string") return;
+      var cur = payloadStrOf(id);
+      if (cur == null || cur === e.b) { delete stored[id]; dirty = true; return; }
+      var pc = parseJson(cur), pb = parseJson(e.b);
+      if (pc && pb && pc.sig && pb.sig && pc.sig !== pb.sig) { delete stored[id]; dirty = true; return; } // 옛 대진표 기준 미전송분은 버린다
+      base[id] = e.b;
+      pendingSync[id] = true;
+    });
+    if (dirty) {
+      try {
+        if (Object.keys(stored).length) localStorage.setItem(PENDING_KEY, JSON.stringify(stored));
+        else localStorage.removeItem(PENDING_KEY);
+      } catch (e2) {}
+    }
+  })();
+
+  function isDirty(id) {
+    if (pendingSync[id]) return true;
+    var l = payloadStrOf(id);
+    return !!(l != null && base[id] != null && l !== base[id]);
+  }
+  function readPendingStore() {
+    try { return JSON.parse(localStorage.getItem(PENDING_KEY) || "{}") || {}; } catch (e) { return {}; }
+  }
+  // 미전송분 보관: 성공이 확인되기 전까지 localStorage에 남겨 새로고침·탭 재로딩에도 유실되지 않게 한다
+  function savePending(id) {
+    try {
+      var all = readPendingStore();
+      var l = payloadStrOf(id);
+      if (l != null && base[id] != null && l !== base[id]) {
+        all[id] = { b: base[id], l: l, at: Date.now() };
+        pendingSync[id] = true;
+      } else {
+        delete all[id];
+        pendingSync[id] = false;
+      }
+      if (Object.keys(all).length) localStorage.setItem(PENDING_KEY, JSON.stringify(all));
+      else localStorage.removeItem(PENDING_KEY);
+    } catch (e) {}
+  }
 
   function anySeen() { return IDS.some(function (id) { return !!seen[id]; }); }
   function allLive() { return IDS.every(function (id) { return live[id] === true; }); }
@@ -5591,6 +5740,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     return JSON.stringify({ v: l.v, sig: l.sig, meta: l.meta, rounds: outRounds });
   }
   function mergeFreeState(b, l, r) {
+    lastMergeMoved = [];
     if (!l || !r || !l.boards || !r.boards || typeof l.boards !== "object" || typeof r.boards !== "object") return null;
     if (l.v !== r.v) return null;
     if (r.sig && l.sig && r.sig !== l.sig) return null;
@@ -5601,13 +5751,14 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     if (b && b.roundCount !== undefined) rcChosen = (Number(l.roundCount) !== Number(b.roundCount)) ? Number(l.roundCount) : Number(r.roundCount);
     else rcChosen = Math.max(Number(l.roundCount) || 2, Number(r.roundCount) || 2);
     var rc = Math.max(1, Math.min(16, Number(rcChosen) || 2));
-    var maxLen = Math.max(rc, l.boards ? Object.keys(l.boards).length : 0, r.boards ? Object.keys(r.boards).length : 0);
+    var isSentinel = function (v) { return v === "__BLANK__" || v === "__GUEST__"; };
     var boards = {};
     for (var round = 1; round <= rc; round++) {
       var lg = l.boards[round] || l.boards[String(round)] || [];
       var rg = r.boards[round] || r.boards[String(round)] || [];
       var bg = useBase ? (b.boards[round] || b.boards[String(round)] || []) : null;
       var games = [];
+      var displaced = [];   // P1-2: 같은 칸 충돌로 서버 칸에 자리를 내준 로컬 이름
       for (var g = 0; g < 16; g++) {
         var ls = Array.isArray(lg[g]) ? lg[g] : [];
         var rs = Array.isArray(rg[g]) ? rg[g] : [];
@@ -5617,9 +5768,43 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
           var lv = (typeof ls[s] === "string" && ls[s]) ? ls[s] : null;
           var rv = (typeof rs[s] === "string" && rs[s]) ? rs[s] : null;
           var bv = bs ? ((typeof bs[s] === "string" && bs[s]) ? bs[s] : null) : null;
-          if (!bs || lv !== bv) slots.push(lv); else slots.push(rv);
+          var out;
+          if (!bs) {
+            // 공통 조상이 없으면 서버 칸을 먼저 보존한다 (P0-3). 빈 서버 칸에 로컬 값만 있으면 로컬 값.
+            out = rv || lv || null;
+            if (rv && lv && rv !== lv && !isSentinel(lv)) displaced.push(lv);
+          } else if (lv === bv) {
+            out = rv;                                   // 로컬 변경 없음 → 서버 값
+          } else if (lv === rv) {
+            out = lv;                                   // 양쪽이 같은 값
+          } else if (rv === null || rv === bv) {
+            out = lv;                                   // 서버가 비었거나 그대로 → 로컬 변경 반영
+          } else if (lv === null) {
+            out = rv;                                   // 로컬 삭제 vs 서버의 새 값 → 서버 값 보존 (P0-3)
+          } else if (!isSentinel(lv) && !isSentinel(rv)) {
+            out = rv;                                   // 서로 다른 사람이 같은 칸에 충돌 → 서버 칸 우선, 로컬은 다음 빈칸으로 (P1-2)
+            displaced.push(lv);
+          } else {
+            out = rv;                                   // 공란·게스트 충돌 → 서버 값 보존
+          }
+          slots.push(out === undefined ? null : out);
         }
         games.push(slots);
+      }
+      // P1-2: 밀려난 이름을 이 라운드의 다음 빈칸에 넣는다 (이미 이 라운드에 있으면 중복 배치하지 않음)
+      if (displaced.length) {
+        var present = {};
+        games.forEach(function (sl) { sl.forEach(function (v) { if (v && !isSentinel(v)) present[v] = true; }); });
+        displaced.forEach(function (name) {
+          if (present[name]) return;
+          for (var gg = 0; gg < games.length; gg++) {
+            var placed = false;
+            for (var ss = 0; ss < 4; ss++) {
+              if (!games[gg][ss]) { games[gg][ss] = name; present[name] = true; placed = true; lastMergeMoved.push(name); break; }
+            }
+            if (placed) break;
+          }
+        });
       }
       boards[round] = games;
     }
@@ -5737,9 +5922,18 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
       // 로컬 변경 없음(또는 대진표가 막 바뀌어 기준 초기화) → 서버 상태 그대로 적용
       if (applyRemote(id, R)) {
         var now = payloadStrOf(id);
-        base[id] = now != null ? now : R;
-        clearPending(id);
-        afterApply(id);
+        if (now != null && now !== R) {
+          // 적용 과정에서 규칙 기준으로 정규화됨(P1-1) → 서버에는 R이 있으므로 정규화 결과를 다시 밀어 넣는다
+          base[id] = R;
+          clearPending(id);
+          afterApply(id);
+          savePending(id);
+          scheduleWrite(id);
+        } else {
+          base[id] = now != null ? now : R;
+          clearPending(id);
+          afterApply(id);
+        }
       } else {
         onApplyFailed(id, R);
       }
@@ -5747,6 +5941,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     }
     // 로컬 미전송 변경 있음 → 3-way 병합
     var M = mergePayload(id, base[id], lStr, R, false);
+    var movedNow = lastMergeMoved.slice();
     if (M == null) {
       pendingRemote[id] = R;
       pendingMsg[id] = "다른 기기의 변경과 합치지 못해 적용을 보류했어요. 입력은 저장되지 않으니 화면을 새로 열어 주세요.";
@@ -5756,9 +5951,17 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     if (M === R) {
       if (applyRemote(id, R)) {
         var now2 = payloadStrOf(id);
-        base[id] = now2 != null ? now2 : R;
-        clearPending(id);
-        afterApply(id);
+        if (now2 != null && now2 !== R) {
+          base[id] = R;
+          clearPending(id);
+          afterApply(id);
+          savePending(id);
+          scheduleWrite(id);
+        } else {
+          base[id] = now2 != null ? now2 : R;
+          clearPending(id);
+          afterApply(id);
+        }
       } else {
         onApplyFailed(id, R);
       }
@@ -5768,7 +5971,11 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
       base[id] = R;          // 서버에는 아직 R → 병합 결과 M을 곧 밀어 넣는다
       clearPending(id);
       afterApply(id);
+      savePending(id);
       scheduleWrite(id);
+      if (id === "free_state" && movedNow.length) {
+        syncToast("같은 칸에 겹친 " + movedNow.join(", ") + "님을 다음 빈칸으로 옮겼어요.");
+      }
     } else {
       onApplyFailed(id, R);
     }
@@ -5777,6 +5984,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
   // ── 이 기기에서 바뀌면(체크·확정·교체·초기화·드래그·명단 등) 잠깐 모았다가 서버에 저장 ──
   function scheduleWrite(id) {
     if (!db || applyDepth > 0) return;
+    savePending(id);
     if (timers[id]) clearTimeout(timers[id]);
     timers[id] = setTimeout(function () { timers[id] = null; flush(id); }, DEBOUNCE_MS);
   }
@@ -5794,6 +6002,24 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     refreshWarn(id);
   }
 
+  function clearFlushRetry(id) {
+    if (flushRetryTimers[id]) { clearTimeout(flushRetryTimers[id]); flushRetryTimers[id] = null; }
+    retryCount[id] = 0;
+  }
+  // P0-2: 저장 실패 후 지수 백오프 재시도 (2s → 4s → 8s → 16s → 최대 30s)
+  function scheduleFlushRetry(id) {
+    if (flushRetryTimers[id]) return;
+    var n = retryCount[id] || 0;
+    var delay = Math.min(RETRY_MAX, RETRY_MIN * Math.pow(2, n));
+    retryCount[id] = Math.min(5, n + 1);
+    flushRetryTimers[id] = setTimeout(function () {
+      flushRetryTimers[id] = null;
+      if (!isDirty(id)) { retryCount[id] = 0; return; }
+      if (canWrite(id) && !writing[id]) flush(id);
+      else scheduleFlushRetry(id);
+    }, delay);
+  }
+
   function flush(id) {
     if (!canWrite(id)) return false;
     var lStr = payloadStrOf(id);
@@ -5809,8 +6035,13 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     var done = function (ok, err) {
       writing[id] = false;
       inflight = Math.max(0, inflight - 1);
-      if (ok) { if (writeErr[id]) { writeErr[id] = ""; refreshWarn(id); } }
-      if (!ok && err) markWriteError(id, err);
+      if (ok) {
+        clearFlushRetry(id);
+        if (writeErr[id]) { writeErr[id] = ""; refreshWarn(id); }
+      } else if (err) {
+        markWriteError(id, err);
+        scheduleFlushRetry(id);
+      }
       if (needAgain[id]) { needAgain[id] = false; scheduleWrite(id); }
       refresh();
     };
@@ -5823,8 +6054,10 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
         var lNow = payloadStrOf(id);
         if (lNow == null || lNow === base[id]) return { none: true };
         var sendStr = lNow;
+        var movedTx = [];
         if (rStr && rStr !== base[id]) {
           var merged = mergePayload(id, base[id], lNow, rStr, true);
+          movedTx = lastMergeMoved.slice();
           if (merged == null) return { conflict: true };
           if (merged === rStr) return { adopt: rStr };
           sendStr = merged;
@@ -5834,7 +6067,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
           updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
           clientId: clientId
         });
-        return { sent: sendStr };
+        return { sent: sendStr, from: lNow, moved: movedTx };
       });
     };
 
@@ -5859,15 +6092,35 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
       }
       if (res.sent) {
         lastServer[id] = res.sent;
-        if (payloadStrOf(id) !== res.sent) {
-          if (!(id === "free_state" && freeDragging())) applyRemote(id, res.sent);
-        }
         base[id] = res.sent;
         clearPending(id);
         afterApply(id);
+        var cur = payloadStrOf(id);
+        if (cur !== res.sent) {
+          // P0-1: 보내는 동안(또는 보낸 직후) 새로 바뀐 로컬 입력을 보냈던 옛 상태로 덮지 않는다.
+          // 보낸 스냅샷(res.from)을 조상으로 3-way 재구성 → res.sent + 새 델타. 절대 되돌리지 않는다.
+          var rebased = cur != null ? mergePayload(id, res.from || null, cur, res.sent, id === "regular_bracket") : null;
+          if (rebased != null) {
+            if (rebased !== cur) {
+              if (id === "free_state" && freeDragging()) {
+                deferredRebase[id] = rebased;   // 드래그가 끝나면 적용하고 곧바로 재전송
+              } else {
+                applyRemote(id, rebased);
+                afterApply(id);
+              }
+            }
+          } else {
+            mergeWarn[id] = "저장 중 바뀐 입력을 서버 상태와 합치지 못했어요. 화면을 새로 열어 주세요.";
+            refreshWarn(id);
+          }
+        }
+        savePending(id);
+        if (res.moved && res.moved.length) {
+          syncToast("같은 칸에 겹친 " + res.moved.join(", ") + "님을 다음 빈칸으로 옮겼어요.");
+        }
       }
       done(true);
-      if (payloadStrOf(id) !== base[id]) scheduleWrite(id);
+      if (!deferredRebase[id] && payloadStrOf(id) !== base[id]) scheduleWrite(id);
     }, function (err) { done(false, err); });
     return true;
   }
@@ -5920,7 +6173,12 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     var data = snap.data() || {};
     var str = typeof data.payload === "string" ? data.payload : "";
     if (!str) { refresh(); return; }
-    if (str === lastServer[id]) { refresh(); return; }   // 내용 변화 없는 재스냅샷(메타데이터만 변경 등)
+    if (str === lastServer[id]) {
+      // 내용 변화 없는 재스냅샷(메타데이터만 변경 등)이어도, 미전송분이 남아 있으면 지금 다시 보낸다 (P0-2)
+      if (isDirty(id) && canWrite(id) && !writing[id]) flush(id);
+      refresh();
+      return;
+    }
     lastServer[id] = str;
     if (id === "free_state" && deferredRemote[id]) deferredRemote[id] = null;
     reconcile(id, str);
@@ -5969,15 +6227,56 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     }
   }
 
-  // 드래그가 끝나면 미뤄 둔 원격 상태를 반영한다 (free-game 스크립트가 호출)
+  // 드래그가 끝나면 미뤄 둔 원격 상태(또는 재구성 결과)를 반영한다 (free-game 스크립트가 호출)
   window.__dybApplyPendingRemote = function (id) {
-    if (!id || !deferredRemote[id]) return;
+    if (!id) return;
+    if (deferredRebase[id]) {
+      var rb = deferredRebase[id];
+      deferredRebase[id] = null;
+      if (applyRemote(id, rb)) { afterApply(id); }
+      savePending(id);
+      if (payloadStrOf(id) !== base[id]) scheduleWrite(id);
+    }
+    if (!deferredRemote[id]) { refreshWarn(id); refresh(); return; }
     var q = deferredRemote[id];
     deferredRemote[id] = null;
     reconcile(id, q);
     refreshWarn(id);
     refresh();
   };
+
+  // P0-3: 서버의 첫 live 스냅샷 전 입력 가드 + 가벼운 안내 토스트
+  var syncToastTimer = null;
+  function syncToast(msg) {
+    try {
+      var el = $("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.className = "toast show";
+      clearTimeout(syncToastTimer);
+      syncToastTimer = setTimeout(function () { el.className = "toast"; }, 1800);
+    } catch (e) {}
+  }
+  window.__dybSyncToast = syncToast;
+  window.__dybSyncBlocked = function (id) {
+    if (!db) return false;              // Firebase가 없는 환경(미니앱 오프라인 전용)은 로컬 전용이라 막지 않는다
+    if (IDS.indexOf(id) < 0) return false;
+    if (serverReady[id]) return false;  // 첫 live 스냅샷을 받은 뒤에는 (오프라인이어도) 입력을 받아 두고 재연결 때 보낸다
+    syncToast("서버 동기화 중입니다. 잠시 후 다시 눌러 주세요.");
+    return true;
+  };
+
+  // P0-2: 네트워크가 돌아오면 대기 중인 미전송분을 즉시 다시 보낸다
+  try {
+    window.addEventListener("online", function () {
+      IDS.forEach(function (id) {
+        if (!isDirty(id)) return;
+        if (canWrite(id) && !writing[id]) flush(id);
+        else if (db) scheduleWrite(id);
+      });
+      refresh();
+    });
+  } catch (e) {}
 
   // 이 기기에서 [대진표 넣기] 등으로 대진표를 직접 바꾼 직후: 옛 서명의 보류 원격을 버리고 새 상태를 밀어 넣는다
   window.__dybSyncOnLocalBracketChange = function () {
