@@ -2178,6 +2178,13 @@
 범탱 매직 vs 헤븐 땡보
 천재 동수 vs 솔희 우디
 ..."></textarea>
+      <div class="confirm-bar" id="bracketConfirmBar">
+        <span>완료·확정 기록이 모두 사라지고 새 대진으로 바뀌어요. 계속할까요?</span>
+        <div class="actions">
+          <button class="btn" id="bracketConfirmCancelBtn" type="button">취소</button>
+          <button class="btn danger" id="bracketConfirmApplyBtn" type="button">새 대진 적용</button>
+        </div>
+      </div>
     </div>
     <div class="reg-modal-foot">
       <button class="reg-btn" id="loadSampleBracketBtn" type="button">48명 샘플 불러오기</button>
@@ -2209,7 +2216,7 @@
       <button class="reg-btn" id="closeSubModalBtn" type="button">닫기</button>
     </div>
     <div class="reg-modal-body">
-      <div style="font-size:12.5px; color:var(--quiet);">새 이름을 직접 입력하거나 아래 참석자에서 눌러 선택하세요. 같은 라운드에 이미 출전 중인 선수는 중복 배정할 수 없어요.</div>
+      <div style="font-size:12.5px; color:var(--quiet);">새 이름을 직접 입력하거나 아래 참석자에서 눌러 선택하세요. 같은 라운드에 이미 출전 중인 선수는 경고가 뜨고, 그래도 넣으려면 버튼을 한 번 더 누르면 돼요. (같은 경기에 이미 있는 선수는 넣을 수 없어요)</div>
       <div class="sub-warn" id="subWarn" role="alert"></div>
       <input class="reg-input" id="subNameInput" placeholder="교체할 선수 이름 입력 (예: 게스트/대타)">
       <div class="reg-chip-grid" id="subPickChips"></div>
@@ -3621,19 +3628,20 @@
   }
 
   function isRoundHeaderLine(line) {
-    const s = line.trim();
+    // [1라운드], 1라운드(오전), ■ 2R 같은 표기도 받아들인다
+    const s = line.replace(/^[\s\[(<【■▶●*#-]+/, "").replace(/[\]()>】*]/g, " ").trim();
     if (!s) return false;
     // 1R / R1 / 1라운드 / 라운드 1 / 1 게임 / Round 1 모두 한 라운드 제목으로 인식
-    if (/^(?:제\s*)?\d+\s*(?:라운드|게임)(?:[\s:.\-)\]]+.*|)$/i.test(s)) return true;
-    if (/^(?:제\s*)?\d+\s*R(?:[\s:.\-)\]]+.*|)$/i.test(s)) return true;
-    if (/^R\s*\d+(?:[\s:.\-)\]]+.*|)$/i.test(s)) return true;
-    if (/^(?:라운드|ROUND)\s*\d+(?:[\s:.\-)\]]+.*|)$/i.test(s)) return true;
+    if (/^(?:제\s*)?\d+\s*(?:라운드|게임)(?:[\s:.\-(\[（【]+.*|)$/i.test(s)) return true;
+    if (/^(?:제\s*)?\d+\s*R(?:[\s:.\-(\[（【]+.*|)$/i.test(s)) return true;
+    if (/^R\s*\d+(?:[\s:.\-(\[（【]+.*|)$/i.test(s)) return true;
+    if (/^(?:라운드|ROUND)\s*\d+(?:[\s:.\-(\[（【]+.*|)$/i.test(s)) return true;
     return false;
   }
 
   function parseMatchTokens(line) {
-    // 줄 앞 번호 접두사만 제거: "1번 ", "1. ", "1) " 같은 형태 (이름 안의 숫자는 건드리지 않음)
-    let s = line.replace(/^\s*\d+\s*(?:번|[.)、])\s*/, "");
+    // 줄 앞 번호(엑셀 붙여넣기의 "1", "1번", "1.", "1코트" 등)만 제거하고, 이름 안의 숫자는 건드리지 않는다
+    let s = line.replace(/^\s*\d{1,2}(?:\s*(?:코트|번|[.)、])\s*|\s+)/, "").replace(/\bvs\./gi, "vs");
     // 점수(예: 20:25, 21-19, (21-19))만 지우고 이름 끝 숫자(예: 태기2)는 보존
     s = s.replace(/\(?\s*\d{1,3}\s*[:：~]\s*\d{1,3}\s*\)?/g, " ");
     s = s.replace(/\(?\s*\d{1,3}\s*[-–]\s*\d{1,3}\s*\)?/g, " ");
@@ -3647,7 +3655,8 @@
     } else {
       tokens = s.split(/[\s,/]+/).filter(Boolean);
     }
-    return tokens;
+    // 점수가 별도 칸으로 떨어진 숫자 토큰(예: "25 21")과 기호만 있는 토큰은 선수에서 뺀다
+    return tokens.filter(t => !/^\d{1,3}$/.test(t) && !/^[.\-~_,:;]+$/.test(t));
   }
 
   function parseBracketText(text) {
@@ -4003,14 +4012,31 @@
 
   // Bracket modal
   const bModal = document.getElementById("bracketModal");
-  document.getElementById("openBracketModalBtn").addEventListener("click", () => bModal.classList.add("open"));
-  document.getElementById("closeBracketModalBtn").addEventListener("click", () => bModal.classList.remove("open"));
-  bModal.addEventListener("click", e => { if (e.target === bModal) bModal.classList.remove("open"); });
+  const bracketConfirmBar = document.getElementById("bracketConfirmBar");
+  document.getElementById("openBracketModalBtn").addEventListener("click", () => { bracketConfirmBar.classList.remove("open"); bModal.classList.add("open"); });
+  document.getElementById("closeBracketModalBtn").addEventListener("click", () => { bracketConfirmBar.classList.remove("open"); bModal.classList.remove("open"); });
+  bModal.addEventListener("click", e => { if (e.target === bModal) { bracketConfirmBar.classList.remove("open"); bModal.classList.remove("open"); } });
   document.getElementById("loadSampleBracketBtn").addEventListener("click", () => {
     document.getElementById("bracketInput").value = SAMPLE_ROUNDS.map((ms, i) =>
       `${i+1}라운드\n` + ms.map(p => `${p[0][0]} ${p[0][1]} vs ${p[1][0]} ${p[1][1]}`).join("\n")
     ).join("\n\n");
   });
+  function applyBracketFromInput() {
+    const errEl = document.getElementById("bracketErr");
+    const parsed = parseBracketText(document.getElementById("bracketInput").value);
+    if (!parsed.length) {
+      errEl.textContent = "대진표를 인식하지 못했어요. 예: 1라운드 / 이름1 이름2 vs 이름3 이름4";
+      errEl.style.display = "block";
+      bracketConfirmBar.classList.remove("open");
+      return;
+    }
+    errEl.style.display = "none";
+    // 직접 넣은 대진표를 저장해 두어 새로고침해도 그 대진표와 진행 상태가 유지되게 한다 (같은 회차(EVENT_META)에서만 사용)
+    try { localStorage.setItem("dyb_bracket_v1", JSON.stringify({ meta: EVENT_META, raw: parsed })); } catch (e) {}
+    buildFromRaw(parsed);
+    bracketConfirmBar.classList.remove("open");
+    bModal.classList.remove("open");
+  }
   document.getElementById("applyBracketBtn").addEventListener("click", () => {
     const errEl = document.getElementById("bracketErr");
     const parsed = parseBracketText(document.getElementById("bracketInput").value);
@@ -4020,9 +4046,18 @@
       return;
     }
     errEl.style.display = "none";
-    buildFromRaw(parsed);
-    bModal.classList.remove("open");
+    // 진행 중인 완료·확정 기록이 있으면 실수로 지우지 않도록 한 번 더 확인
+    const hasProgress = regRounds.some(r => r.matches.some(m => m.done || m.locked));
+    if (hasProgress) {
+      bracketConfirmBar.classList.add("open");
+      return;
+    }
+    applyBracketFromInput();
   });
+  document.getElementById("bracketConfirmCancelBtn").addEventListener("click", () => {
+    bracketConfirmBar.classList.remove("open");
+  });
+  document.getElementById("bracketConfirmApplyBtn").addEventListener("click", applyBracketFromInput);
 
   // Court 1 modal
   const c1Modal = document.getElementById("court1Modal");
@@ -4084,7 +4119,15 @@
     const w = document.getElementById("subWarn");
     if (w) { w.textContent = msg; w.classList.add("show"); }
   }
-  // 같은 라운드에 이미 출전 중인 선수인지 검사 (중복 배정 방지)
+  // 한 경기 안에 같은 선수가 두 번 들어가는 경우(같은 경기 중복)는 무조건 막는다.
+  function sameMatchDup(newName, mode) {
+    if (!subContext || !newName || newName === subContext.oldName) return false;
+    const { rIdx, mIdx } = subContext;
+    const all = m => [...m.t1, ...m.t2];
+    if (mode === "one") return all(regRounds[rIdx].matches[mIdx]).includes(newName);
+    return regRounds.slice(rIdx).some(r => r.matches.some(m => !m.done && !m.locked && all(m).includes(subContext.oldName) && all(m).includes(newName)));
+  }
+  // 같은 라운드에 이미 출전 중인 선수라면 경고 문구를 돌려준다 (한 번 더 누르면 허용)
   function findSubDuplicate(newName, mode) {
     if (!subContext || !newName || newName === subContext.oldName) return "";
     if (mode === "one") {
@@ -4095,14 +4138,14 @@
           for (let pi = 0; pi < 2; pi++) {
             if (mi === subContext.mIdx && tk === subContext.teamKey && pi === subContext.pIdx) continue;
             if (matches[mi][tk][pi] === newName) {
-              return `${newName}님은 이미 ${rIdx+1}라운드 ${mi+1}번 경기에 출전 중이에요. 같은 라운드에 중복 배정할 수 없어요.`;
+              return `${newName}님은 이미 ${rIdx+1}라운드 ${mi+1}번 경기에 출전 중이에요. 같은 라운드에 두 번 뛰게 돼요.`;
             }
           }
         }
       }
       return "";
     }
-    // 이 라운드 이후 전체 교체: 교체가 적용되는 라운드에 newName이 이미 있으면 그 라운드에서 중복이 생긴다.
+    // 이 라운드 이후 전체 교체: 교체가 적용되는 라운드에 newName이 이미 있으면 그 라운드에서 겹친다.
     for (let ri = subContext.rIdx; ri < regRounds.length; ri++) {
       const matches = regRounds[ri].matches;
       let hasOld = false;
@@ -4118,14 +4161,14 @@
         }
       }
       if (hasOld && dupAt) {
-        return `${newName}님은 이미 ${ri+1}라운드 ${dupAt.mi+1}번 경기에 있어요. ${ri+1}라운드에 중복 배정할 수 없어요.`;
+        return `${newName}님은 이미 ${ri+1}라운드 ${dupAt.mi+1}번 경기에 출전 중이에요. 같은 라운드에 두 번 뛰게 돼요.`;
       }
     }
     return "";
   }
 
   function openSubModal(rIdx, mIdx, teamKey, pIdx, oldName) {
-    subContext = { rIdx, mIdx, teamKey, pIdx, oldName };
+    subContext = { rIdx, mIdx, teamKey, pIdx, oldName, ok: null };
     document.getElementById("subModalTitle").textContent = `${rIdx+1}R ${mIdx+1}번 · "${oldName}" 선수 교체`;
     subInput.value = "";
     hideSubWarn();
@@ -4143,12 +4186,14 @@
       if (roundNames.has(name)) b.title = `이미 ${rIdx+1}R에 출전 중`;
       b.addEventListener("click", () => {
         subInput.value = name;
+        if (subContext) subContext.ok = null;
+        if (sameMatchDup(name, "one")) { showSubWarn("같은 경기에 이미 있는 선수예요. 한 경기에 두 번 들어갈 수는 없어요."); return; }
         const warn = findSubDuplicate(name, "one");
-        if (warn) showSubWarn(warn); else hideSubWarn();
+        if (warn) showSubWarn(warn + " 그래도 넣으려면 버튼을 한 번 더 눌러 주세요."); else hideSubWarn();
       });
       pickBox.appendChild(b);
     });
-    subInput.oninput = () => hideSubWarn();
+    subInput.oninput = () => { if (subContext) subContext.ok = null; hideSubWarn(); };
     subModal.classList.add("open");
     setTimeout(() => subInput.focus(), 50);
   }
@@ -4158,11 +4203,16 @@
     const newName = subInput.value.trim();
     if (!subContext) return;
     if (!newName) { showSubWarn("새로 넣을 선수 이름을 입력하거나 아래 참석자에서 선택해 주세요."); return; }
-    const warn = findSubDuplicate(newName, "one");
-    if (warn) { showSubWarn(warn); return; }
     if (newName === subContext.oldName) { closeSubModal(); return; }
+    if (sameMatchDup(newName, "one")) { showSubWarn("같은 경기에 이미 있는 선수예요. 한 경기에 두 번 들어갈 수는 없어요."); return; }
     const m = regRounds[subContext.rIdx].matches[subContext.mIdx];
     if (m.locked) { showSubWarn("확정(🔒)된 경기는 교체할 수 없어요."); return; }
+    const warn = findSubDuplicate(newName, "one");
+    if (warn && subContext.ok !== "one:" + newName) {
+      subContext.ok = "one:" + newName;
+      showSubWarn(warn + " 그래도 넣으려면 버튼을 한 번 더 눌러 주세요.");
+      return;
+    }
     m[subContext.teamKey][subContext.pIdx] = newName;
     closeSubModal();
     syncToFreeGame({ prune: false });
@@ -4172,9 +4222,14 @@
     const newName = subInput.value.trim();
     if (!subContext) return;
     if (!newName) { showSubWarn("새로 넣을 선수 이름을 입력하거나 아래 참석자에서 선택해 주세요."); return; }
-    const warn = findSubDuplicate(newName, "future");
-    if (warn) { showSubWarn(warn); return; }
     if (newName === subContext.oldName) { closeSubModal(); return; }
+    if (sameMatchDup(newName, "future")) { showSubWarn("같은 경기에 이미 있는 선수예요. 한 경기에 두 번 들어갈 수는 없어요."); return; }
+    const warn = findSubDuplicate(newName, "future");
+    if (warn && subContext.ok !== "future:" + newName) {
+      subContext.ok = "future:" + newName;
+      showSubWarn(warn + " 그래도 넣으려면 버튼을 한 번 더 눌러 주세요.");
+      return;
+    }
     for (let ri = subContext.rIdx; ri < regRounds.length; ri++) {
       regRounds[ri].matches.forEach(m => {
         if (m.locked) return;
@@ -4190,7 +4245,27 @@
     renderReg();
   });
 
-  buildFromRaw(SAMPLE_ROUNDS);
+  // 시작 대진표: 사용자가 직접 넣어 저장해 둔 대진표(dyb_bracket_v1)가 이 회차와 같으면 그것으로, 없으면 샘플 대진표로 시작
+  let initialRounds = SAMPLE_ROUNDS;
+  try {
+    const savedBracket = JSON.parse(localStorage.getItem("dyb_bracket_v1") || "null");
+    if (savedBracket) {
+      if (savedBracket.meta === EVENT_META && Array.isArray(savedBracket.raw) && savedBracket.raw.length) {
+        initialRounds = savedBracket.raw;
+      } else if (savedBracket.meta !== EVENT_META) {
+        // 다른 회차의 저장 대진표는 버린다
+        localStorage.removeItem("dyb_bracket_v1");
+      }
+    }
+  } catch (e) {}
+  try {
+    buildFromRaw(initialRounds);
+  } catch (e) {
+    // 저장된 대진표가 깨져 있으면 버리고 샘플 대진표로 시작
+    try { localStorage.removeItem("dyb_bracket_v1"); } catch (e2) {}
+    regAllowSave = false;
+    buildFromRaw(SAMPLE_ROUNDS);
+  }
 })();
 </script>
 
