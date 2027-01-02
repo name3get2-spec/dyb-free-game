@@ -1904,7 +1904,11 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
 .sc-dots{display:flex;align-items:center;gap:3px;font-size:10px;color:var(--muted)}
 .sc-dot{width:6px;height:6px;border-radius:50%;background:var(--faint)}
 .sc-dot.regular{background:var(--accent)} .sc-dot.wed{background:var(--gold)}
-.sc-list-card{padding:12px 14px 4px}
+.sc-list-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.sc-list-wrap[data-layout="landscape2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sc-list-card[hidden]{display:none}
+.sc-list-wrap[data-layout="landscape2"] .sc-it-rest{font-size:12px}
+.sc-list-card{padding:12px 14px 4px;min-width:0}
 .sc-list-card h3{font-size:15px;letter-spacing:-.3px}
 .sc-list{list-style:none;margin:4px 0 0;padding:0}
 .sc-item{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;width:100%;min-width:0;text-align:left;padding:9px 0;border:0;border-top:1px solid var(--row-line);background:none;color:var(--text);cursor:pointer}
@@ -2443,9 +2447,15 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     <div class="sc-note" id="scNote" role="alert" style="display:none"></div>
   </div>
   <div class="sc-months" id="scMonths"></div>
-  <div class="sc-card sc-list-card">
-    <h3 id="scListTitle">일정</h3>
-    <ul class="sc-list" id="scList"></ul>
+  <div class="sc-list-wrap" id="scListWrap" data-layout="portrait1">
+    <div class="sc-card sc-list-card">
+      <h3 id="scListTitle">일정</h3>
+      <ul class="sc-list" id="scList"></ul>
+    </div>
+    <div class="sc-card sc-list-card" id="scListCard2" hidden>
+      <h3 id="scListTitle2">일정</h3>
+      <ul class="sc-list" id="scList2"></ul>
+    </div>
   </div>
 
   <div class="sc-modal" id="scModal" role="dialog" aria-modal="true" aria-labelledby="scModalTitle">
@@ -5182,30 +5192,42 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     months.forEach(m => box.appendChild(monthCard(m.getFullYear(), m.getMonth())));
 
     const keys = months.map(m => ymd(m).slice(0, 7));
-    $("scListTitle").textContent = count === 1 ? (months[0].getMonth() + 1) + "월 일정" : "표시 중인 " + count + "개월 일정";
-    const ul = $("scList");
-    ul.textContent = "";
+    const isSplit = curLayout.mode === "landscape2";
+    const listWrap = $("scListWrap");
+    listWrap.dataset.layout = curLayout.mode;
+    $("scListCard2").hidden = !isSplit;
+    $("scListTitle").textContent = (count === 1 || isSplit) ? (months[0].getMonth() + 1) + "월 일정" : "표시 중인 " + count + "개월 일정";
+    $("scListTitle2").textContent = isSplit ? (months[1].getMonth() + 1) + "월 일정" : "";
     const all = sorted();
     const roundTitles = regularTitleMap(all);
-    const list = all.filter(e => keys.includes(e.date.slice(0, 7)));
-    if (!list.length) ul.appendChild(el("li", "sc-empty", "등록된 일정이 없어요."));
-    list.forEach(e => {
-      const li = el("li");
-      const b = el("button", "sc-item");
-      b.type = "button";
-      b.dataset.id = e.id;
-      b.appendChild(el("span", "sc-tag " + e.type, TYPES[e.type]));
-      b.appendChild(el("b", "sc-it-title", e.type === "regular" ? roundTitles[e.id] : e.title));
-      const p = e.date.split("-").map(Number);
-      const dow = DOW[new Date(p[0], p[1] - 1, p[2]).getDay()];
-      const time = e.start || e.end ? (e.start || "") + "~" + (e.end || "") : "";
-      const rest = [p[1] + "/" + p[2] + "(" + dow + ")", time, e.place, e.memo].filter(Boolean).join(" · ");
-      const restEl = el("span", "sc-it-rest", rest);
-      restEl.title = rest;
-      b.appendChild(restEl);
-      li.appendChild(b);
-      ul.appendChild(li);
-    });
+    const fillList = function (ul, list) {
+      ul.textContent = "";
+      if (!list.length) { ul.appendChild(el("li", "sc-empty", isSplit ? "일정 없음" : "등록된 일정이 없어요.")); return; }
+      list.forEach(e => {
+        const li = el("li");
+        const b = el("button", "sc-item");
+        b.type = "button";
+        b.dataset.id = e.id;
+        b.appendChild(el("span", "sc-tag " + e.type, TYPES[e.type]));
+        b.appendChild(el("b", "sc-it-title", e.type === "regular" ? roundTitles[e.id] : e.title));
+        const p = e.date.split("-").map(Number);
+        const dow = DOW[new Date(p[0], p[1] - 1, p[2]).getDay()];
+        const time = e.start || e.end ? (e.start || "") + "~" + (e.end || "") : "";
+        const rest = [p[1] + "/" + p[2] + "(" + dow + ")", time, e.place, e.memo].filter(Boolean).join(" · ");
+        const restEl = el("span", "sc-it-rest", rest);
+        restEl.title = rest;
+        b.appendChild(restEl);
+        li.appendChild(b);
+        ul.appendChild(li);
+      });
+    };
+    if (isSplit) {
+      fillList($("scList"), all.filter(e => e.date.slice(0, 7) === keys[0]));
+      fillList($("scList2"), all.filter(e => e.date.slice(0, 7) === keys[1]));
+    } else {
+      fillList($("scList"), all.filter(e => keys.includes(e.date.slice(0, 7))));
+      $("scList2").textContent = "";
+    }
   }
 
   function openModal(ev, date) {
@@ -5303,7 +5325,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     const b = e.target.closest(".sc-day");
     if (b) openModal(null, b.dataset.date);
   });
-  $("scList").addEventListener("click", e => {
+  $("scListWrap").addEventListener("click", e => {
     const b = e.target.closest(".sc-item");
     const ev = b && events.find(x => x.id === b.dataset.id);
     if (ev) openModal(ev);
