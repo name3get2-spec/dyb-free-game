@@ -3433,7 +3433,8 @@
     assignCourt1Fairly();
     regCurrentSig = computeBracketSig(rawRounds);
     window.__dybBracketSig = regCurrentSig;
-    restoreRegState();
+    // 저장본 복원은 페이지를 새로 열었을 때(최초 빌드)만. 사용자가 [대진표 넣기]로 직접 적용한 경우엔 새 대진으로 시작한다.
+    if (!wasAllowSave) restoreRegState();
 
     // 자유게임 연동:
     // - 저장된 자유게임 상태가 이 대진표와 같은 회차(sig 동일)이면 그대로 유지
