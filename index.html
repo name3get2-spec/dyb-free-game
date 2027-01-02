@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>DYB 대진표</title>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -10,31 +10,34 @@
 <link rel="icon" type="image/png" sizes="512x512" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="DYB 자유게임">
-<meta name="theme-color" content="#2563EB">
+<meta name="theme-color" content="#0F172A">
 <style>
   :root {
     --ground: #F6F7F9;
     --card: #FFFFFF;
     --fill: #F1F3F6;
     --text: #111214;
-    --quiet: #6B7078;
+    --quiet: #50555E;
     --faint: #9AA0A8;
+    --line: #E1E4E9;
     --key: #111214;
     --on-key: #FFFFFF;
     --red: #D92D20;
     --red-bg: rgba(217, 45, 32, 0.12);
-    --r1: #2563EB;
-    --r2: #0F766E;
-    --r3: #7C3AED;
-    --r4: #E11D48;
-    --r5: #D97706;
-    --r6: #4F46E5;
-    --r1-soft: rgba(37, 99, 235, 0.13);
-    --r2-soft: rgba(15, 118, 110, 0.13);
-    --r3-soft: rgba(124, 58, 237, 0.13);
-    --r4-soft: rgba(225, 29, 72, 0.13);
-    --r5-soft: rgba(217, 119, 6, 0.14);
-    --r6-soft: rgba(79, 70, 229, 0.13);
+    --navy: #0F172A;
+    --navy-2: #16304B;
+    --r1: #16304B;
+    --r2: #16304B;
+    --r3: #16304B;
+    --r4: #16304B;
+    --r5: #16304B;
+    --r6: #16304B;
+    --r1-soft: #E8EDF3;
+    --r2-soft: #E8EDF3;
+    --r3-soft: #E8EDF3;
+    --r4-soft: #E8EDF3;
+    --r5-soft: #E8EDF3;
+    --r6-soft: #E8EDF3;
     --shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
     --radius-card: 18px;
     --radius-sm: 10px;
@@ -48,22 +51,25 @@
       --text: #F4F5F7;
       --quiet: #B0B5C0;
       --faint: #777D8A;
+      --line: #2C3038;
       --key: #F4F5F7;
       --on-key: #111214;
       --red: #F87171;
       --red-bg: rgba(248, 113, 113, 0.16);
-      --r1: #60A5FA;
-      --r2: #2DD4BF;
-      --r3: #A78BFA;
-      --r4: #FB7185;
-      --r5: #FBBF24;
-      --r6: #818CF8;
-      --r1-soft: rgba(96, 165, 250, 0.20);
-      --r2-soft: rgba(45, 212, 191, 0.20);
-      --r3-soft: rgba(167, 139, 250, 0.20);
-      --r4-soft: rgba(251, 113, 133, 0.20);
-      --r5-soft: rgba(251, 191, 36, 0.20);
-      --r6-soft: rgba(129, 140, 248, 0.20);
+      --navy: #0F172A;
+      --navy-2: #16304B;
+      --r1: #3B82F6;
+      --r2: #3B82F6;
+      --r3: #3B82F6;
+      --r4: #3B82F6;
+      --r5: #3B82F6;
+      --r6: #3B82F6;
+      --r1-soft: #1E2A3D;
+      --r2-soft: #1E2A3D;
+      --r3-soft: #1E2A3D;
+      --r4-soft: #1E2A3D;
+      --r5-soft: #1E2A3D;
+      --r6-soft: #1E2A3D;
       --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
   }
@@ -1273,13 +1279,13 @@
     right: 0;
     z-index: 120;
     padding: 8px 10px 6px;
-    background: var(--ground);
-    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    background: #0F172A;
+    box-shadow: none;
   }
   .main-tabs {
     display: flex;
     gap: 6px;
-    background: var(--card);
+    background: #1E293B;
     border-radius: 16px;
     padding: 5px;
   }
@@ -1289,13 +1295,13 @@
     border-radius: 12px;
     font-size: 14.5px;
     font-weight: 800;
-    color: var(--quiet);
+    color: #CBD5E1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
   }
-  .main-tab.active { background: #16304B; color: #FFFFFF; }
+  .main-tab.active { background: #2563EB; color: #FFFFFF; }
   @media (prefers-color-scheme: dark) {
     .main-tab.active { background: #2563EB; color: #FFFFFF; }
   }
@@ -1306,7 +1312,7 @@
     border-radius: 999px;
     background: rgba(255,255,255,0.2);
   }
-  .main-tab:not(.active) .tab-badge { background: var(--fill); color: var(--quiet); }
+  .main-tab:not(.active) .tab-badge { background: rgba(255,255,255,0.14); color: #CBD5E1; }
 
   /* Add top clearance for fixed tab bar on BOTH views! */
   #appRoot { padding-top: 72px !important; }
@@ -1336,7 +1342,7 @@
   .reg-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
   .reg-btn {
-    min-height: 36px;
+    min-height: 44px;
     padding: 0 12px;
     border-radius: 999px;
     background: var(--fill);
@@ -1368,7 +1374,7 @@
   }
   .reg-round-pills { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
   .reg-rpill {
-    min-height: 32px;
+    min-height: 44px;
     padding: 0 11px;
     border-radius: 999px;
     background: var(--fill);
@@ -1376,7 +1382,10 @@
     font-size: 12.5px;
     font-weight: 700;
   }
-  .reg-rpill.active { background: #0F766E; color: #FFFFFF; }
+  .reg-rpill.active { background: #16304B; color: #FFFFFF; }
+  @media (prefers-color-scheme: dark) {
+    .reg-rpill.active { background: #2563EB; }
+  }
 
   .reg-rounds-list { display: flex; flex-direction: column; gap: 14px; }
   .reg-round-box {
@@ -1385,6 +1394,11 @@
     overflow: hidden;
     box-shadow: 0 2px 10px rgba(0,0,0,0.04);
     scroll-margin-top: 74px;
+  }
+  /* 체육관 가독성: 무거운 그림자 대신 얇은 테두리 (네이비 심플 리디자인) */
+  .reg-topbar, .reg-status-strip, .reg-round-box, .round-card, .topbar {
+    border: 1px solid var(--line);
+    box-shadow: none;
   }
   .reg-round-header {
     background: #16304B;
@@ -1410,7 +1424,7 @@
     gap: 6px;
   }
   .reg-wave-dot {
-    width: 7px; height: 7px; border-radius: 999px; background: #0F766E; display: inline-block;
+    width: 7px; height: 7px; border-radius: 999px; background: #16304B; display: inline-block;
   }
 
   /* Portrait: 2 games per row | Landscape (wide): 4 games per row (1 full wave!) */
@@ -1418,6 +1432,9 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
+  }
+  @media (max-width: 599px) {
+    .reg-matches-grid { grid-template-columns: 1fr; }
   }
   @media (min-width: 900px) and (orientation: landscape), (min-width: 1024px) {
     .reg-matches-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -1470,8 +1487,8 @@
     border-radius: 9px;
   }
   .cp-btn {
-    min-width: 30px;
-    min-height: 29px;
+    min-width: 44px;
+    min-height: 44px;
     border-radius: 7px;
     font-size: 13px;
     font-weight: 800;
@@ -1480,7 +1497,10 @@
     align-items: center;
     justify-content: center;
   }
-  .cp-btn.selected { background: #2563EB; color: #FFFFFF; }
+  .cp-btn.selected { background: #16304B; color: #FFFFFF; }
+  @media (prefers-color-scheme: dark) {
+    .cp-btn.selected { background: #2563EB; }
+  }
   .cp-btn.fixed-c1 {
     background: #F59E0B;
     color: #FFFFFF;
@@ -1494,7 +1514,7 @@
 
   .mr-right { display: flex; align-items: center; gap: 4px; }
   .mr-act-btn {
-    min-height: 31px;
+    min-height: 44px;
     padding: 0 10px;
     border-radius: 8px;
     font-size: 12.5px;
@@ -1549,7 +1569,7 @@
     color: #2563EB;
   }
   .mr-sep { display: none; }
-  .mr-vs { font-size: 12px; font-weight: 900; color: #0F766E; flex-shrink: 0; }
+  .mr-vs { font-size: 12px; font-weight: 900; color: var(--quiet); flex-shrink: 0; }
   .reg-match-row.is-court1 .mr-vs { color: #B45309; }
 
   /* Modals */
@@ -1634,7 +1654,11 @@
     gap: 5px;
   }
   .reg-chip.gold { background: #FEF3C7; color: #92400E; }
-  .reg-chip.pick:hover { background: #2563EB; color: #FFFFFF; }
+  .reg-chip.pick:hover { background: #16304B; color: #FFFFFF; }
+  .reg-chip.in-round { opacity: 0.55; }
+  .reg-chip.in-round::after { content: " · 같은 라운드"; font-size: 10px; font-weight: 700; }
+  .sub-warn { display: none; font-size: 12.5px; font-weight: 700; line-height: 1.4; color: var(--red); background: var(--red-bg); border-radius: 10px; padding: 8px 10px; }
+  .sub-warn.show { display: block; }
 
   /* 🎤 인사말 tab — hidden unless active! */
   #scriptView {
@@ -1706,7 +1730,7 @@
     }
   }
   /* Hide unused free-game top buttons (always auto-synced ㄱㄴㄷ from 일반게임!) */
-  #layoutToggleBtn, #openRosterBtn {
+  #layoutToggleBtn {
     display: none !important;
   }
   /* Mobile portrait: sticky game title below fixed tabs + single buttery window scroll (no nested scroll trap!) */
@@ -2096,6 +2120,14 @@
     <div class="reg-round-pills" id="regRoundPills"></div>
   </div>
 
+  <div class="confirm-bar" id="regResetDoneBar">
+    <span>완료 체크를 모두 지울까요? (확정(🔒)된 경기는 그대로 남아요)</span>
+    <div class="actions">
+      <button class="btn" id="regResetDoneCancelBtn" type="button">취소</button>
+      <button class="btn danger" id="regResetDoneConfirmBtn" type="button">체크 초기화</button>
+    </div>
+  </div>
+
   <div class="reg-rounds-list" id="regRoundsList"></div>
 </section>
 
@@ -2112,6 +2144,13 @@
     </div>
     <textarea class="script-textarea" id="mcScriptInput" placeholder="여기에 오프닝 인사말, 공지, 축하 멘트를 편하게 적어 두세요!"></textarea>
     <div style="font-size:12px; color:var(--quiet);" id="scriptSaveNote">자동 저장됩니다. 마이크 잡으실 때 보고 편하게 읽으세요!</div>
+  </div>
+  <div class="confirm-bar" id="scriptClearBar">
+    <span>인사말을 모두 지울까요? 지운 내용은 되돌릴 수 없어요.</span>
+    <div class="actions">
+      <button class="btn" id="scriptClearCancelBtn" type="button">취소</button>
+      <button class="btn danger" id="scriptClearConfirmBtn" type="button">지우기</button>
+    </div>
   </div>
   <div class="script-card">
     <div class="script-head">
@@ -2170,7 +2209,8 @@
       <button class="reg-btn" id="closeSubModalBtn" type="button">닫기</button>
     </div>
     <div class="reg-modal-body">
-      <div style="font-size:12.5px; color:var(--quiet);">새 이름을 직접 입력하거나 아래 참석자에서 눌러 선택하세요.</div>
+      <div style="font-size:12.5px; color:var(--quiet);">새 이름을 직접 입력하거나 아래 참석자에서 눌러 선택하세요. 같은 라운드에 이미 출전 중인 선수는 중복 배정할 수 없어요.</div>
+      <div class="sub-warn" id="subWarn" role="alert"></div>
       <input class="reg-input" id="subNameInput" placeholder="교체할 선수 이름 입력 (예: 게스트/대타)">
       <div class="reg-chip-grid" id="subPickChips"></div>
     </div>
@@ -2184,7 +2224,7 @@
   <header class="topbar">
     <div class="brand">
       <h1>DYB 자유게임 대진표</h1>
-      <span class="meta" id="headerMeta">출석 40명 · 저장 안 됨(당일용)</span>
+      <span class="meta" id="headerMeta">출석 40명 · 자동 저장됨</span>
     </div>
     <div class="actions">
       <button class="btn" id="layoutToggleBtn" type="button">화면: 자동</button>
@@ -2325,6 +2365,85 @@
   function clearMatchUnlockIfOpen(round, game) {
     if (!isMatchFull(round, game)) unlockedMatches.delete(matchKey(round, game));
   }
+
+  // ── 진행 상태(localStorage) 자동 저장·복원 ──
+  // 저장 키 버전 + 대진표 서명(일반게임이 window.__dybBracketSig로 내려줌)으로
+  // 회차가 바뀌었을 때 구버전 데이터와 충돌하지 않게 한다.
+  const FREE_STATE_KEY = "dyb_free_state_v1";
+  const FREE_STATE_VERSION = 1;
+  let freeAllowSave = false;
+
+  function freeStateSig() {
+    return (typeof window.__dybBracketSig === "string" && window.__dybBracketSig) || "";
+  }
+
+  function saveFreeState() {
+    if (!freeAllowSave) return;
+    try {
+      localStorage.setItem(FREE_STATE_KEY, JSON.stringify({
+        v: FREE_STATE_VERSION,
+        sig: freeStateSig(),
+        players: players.slice(),
+        roundCount,
+        boards,
+        unlocked: Array.from(unlockedMatches),
+        targetRound,
+        targetSlot: targetSlot ? { round: targetSlot.round, game: targetSlot.game, slot: targetSlot.slot } : null,
+        viewStartRound,
+        hideAssigned,
+      }));
+    } catch (e) {}
+  }
+
+  function restoreFreeState() {
+    try {
+      const raw = localStorage.getItem(FREE_STATE_KEY);
+      if (!raw) return false;
+      const st = JSON.parse(raw);
+      if (!st || st.v !== FREE_STATE_VERSION) return false;
+      if (!Array.isArray(st.players) || !st.boards || typeof st.boards !== "object") return false;
+      const rc = Math.max(1, Math.min(MAX_GAMES, Number(st.roundCount) || 2));
+      const nextBoards = {};
+      for (let r = 1; r <= rc; r++) {
+        const src = Array.isArray(st.boards[r]) ? st.boards[r] : [];
+        nextBoards[r] = Array.from({ length: MAX_GAMES }, (_, g) => {
+          const slots = Array.isArray(src[g]) ? src[g] : [];
+          return Array.from({ length: 4 }, (_, s) => (typeof slots[s] === "string" && slots[s]) ? slots[s] : null);
+        });
+      }
+      players = Array.from(new Set(st.players.map(s => String(s || "").trim()).filter(Boolean))).sort(koSort);
+      boards = nextBoards;
+      roundCount = rc;
+      unlockedMatches.clear();
+      (Array.isArray(st.unlocked) ? st.unlocked : []).forEach(k => { if (typeof k === "string") unlockedMatches.add(k); });
+      targetRound = Math.max(1, Math.min(rc, Number(st.targetRound) || 1));
+      const ts = st.targetSlot;
+      if (ts && Number(ts.round) >= 1 && Number(ts.round) <= rc && Number(ts.game) >= 0 && Number(ts.game) < MAX_GAMES && Number(ts.slot) >= 0 && Number(ts.slot) < 4) {
+        targetSlot = { round: Number(ts.round), game: Number(ts.game), slot: Number(ts.slot) };
+      } else {
+        targetSlot = null;
+      }
+      viewStartRound = Math.max(1, Math.min(Math.max(1, rc - 1), Number(st.viewStartRound) || 1));
+      hideAssigned = !!st.hideAssigned;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // 새 회차 대진표가 들어왔을 때(서명 불일치) 자유게임 상태를 새 명단으로 초기화
+  window.__dybResetFreeForBracket = function (names) {
+    players = Array.from(new Set((names || []).map(s => String(s || "").trim()).filter(Boolean))).sort(koSort);
+    roundCount = 2;
+    viewStartRound = 1;
+    targetRound = 1;
+    targetSlot = null;
+    hideAssigned = false;
+    unlockedMatches.clear();
+    boards = { 1: makeEmptyRound(), 2: makeEmptyRound() };
+    if (hideAssignedBtn) hideAssignedBtn.classList.remove("active");
+    renderAll();
+  };
 
   function getRounds() {
     return Array.from({ length: roundCount }, (_, i) => i + 1);
@@ -2557,7 +2676,7 @@
     renderTargetBar();
     renderRoster();
     renderRoundsContainer();
-    headerMeta.textContent = `출석 ${players.length}명 · 게임 ${roundCount}개 · 저장 안 됨`;
+    headerMeta.textContent = `출석 ${players.length}명 · 게임 ${roundCount}개 · 자동 저장됨`;
     rosterCount.textContent = `${players.length}명 · ㄱㄴㄷ순`;
 
     if (isRoundBlankSelected()) {
@@ -2766,6 +2885,7 @@
   const ghost = document.getElementById('dragGhost');
   let dragState = null;
   let lastHoverSlot = null;
+  let lastSlotDragAt = 0; // 칸 드래그 직후 캐러셀 스와이프가 같이 발동하지 않도록 막는 기록 시각
 
   function moveOrSwap(src, dst) {
     const srcName = boards[src.round][src.game][src.slot];
@@ -2846,6 +2966,7 @@
     if (!dragState || e.pointerId !== dragState.pointerId) return;
     const ds = dragState;
     dragState = null;
+    if (ds.active) lastSlotDragAt = Date.now();
     if (lastHoverSlot) {
       lastHoverSlot.classList.remove('drop-hover');
       lastHoverSlot = null;
@@ -2972,7 +3093,11 @@
     resetBar.classList.remove('open');
     renderAll();
     roundsCarousel.scrollTop = 0;
-    showToast('명단과 대진을 모두 초기화했어요.');
+    showToast('명단과 대진을 모두 초기화했어요. 출석 명단을 다시 입력해 주세요.');
+    // 초기화 직후 바로 명단을 다시 입력할 수 있게 입력 창을 열어 준다.
+    rosterInput.value = '';
+    rosterModal.classList.add('open');
+    setTimeout(() => rosterInput.focus(), 60);
   });
 
   // Layout mode toggle: auto -> wide (tablet horizontal) -> mobile (vertical)
@@ -3052,18 +3177,26 @@
     showToast(`출석 ${players.length}명을 ㄱㄴㄷ 순으로 정리했어요.`);
   });
 
-  window.__dybSetFreeRoster = function(names) {
+  window.__dybSetFreeRoster = function(names, opts) {
+    const prune = !opts || opts.prune !== false;
     const uniq = Array.from(new Set(names.map(s => String(s || "").trim()).filter(Boolean))).sort(koSort);
-    players = uniq;
-    const allowed = new Set(players);
-    getRounds().forEach(r => {
-      if (!boards[r]) return;
-      boards[r].forEach((slots, gIdx) => {
-        slots.forEach((name, sIdx) => {
-          if (name && name !== BLANK && name !== GUEST && !allowed.has(name)) boards[r][gIdx][sIdx] = null;
+    if (prune) {
+      players = uniq;
+      const allowed = new Set(players);
+      getRounds().forEach(r => {
+        if (!boards[r]) return;
+        boards[r].forEach((slots, gIdx) => {
+          slots.forEach((name, sIdx) => {
+            if (name && name !== BLANK && name !== GUEST && !allowed.has(name)) boards[r][gIdx][sIdx] = null;
+          });
         });
       });
-    });
+    } else {
+      // 대타 교체 등 부분 갱신: 기존 자유게임 명단(게스트 포함)은 지우지 않고 새 이름만 보태기
+      const merged = new Set(players);
+      uniq.forEach(n => merged.add(n));
+      players = Array.from(merged).sort(koSort);
+    }
     renderAll();
   };
 
@@ -3087,6 +3220,9 @@
     function endSwipe(x, y) {
       if (!tracking) return;
       tracking = false;
+      // 칸을 드래그해 이동/교체하는 중·직후에는 캐러셀 스와이프를 발동하지 않는다.
+      if (dragState && dragState.active) return;
+      if (Date.now() - lastSlotDragAt < 600) return;
       const dx = x - sx;
       const dy = y - sy;
       if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
@@ -3128,9 +3264,16 @@
   renderAll = function() {
     _origRenderAll();
     syncActiveUI();
+    saveFreeState();
   };
 
+  // 새로고침해도 진행 상태(명단·라운드·배치·잠금 해제 등)가 유지되도록 저장본 복원
+  const freeRestoredNow = restoreFreeState();
+  window.__dybFreeStateRestored = freeRestoredNow;
+  if (freeRestoredNow && hideAssignedBtn) hideAssignedBtn.classList.toggle("active", hideAssigned);
+
   renderAll();
+  freeAllowSave = true;
   setTimeout(updateCarouselUI, 60);
 })();
 </script>
@@ -3195,7 +3338,86 @@
   let court1PerRoundSetting = "auto";
   let subContext = null;
 
+  // ── 진행 상태(localStorage) 자동 저장·복원 ──
+  // 저장 키 버전 + 대진표 서명(sig)으로 대진표가 바뀌면 구버전 저장본을 무시한다.
+  const REG_STATE_KEY = "dyb_reg_state_v1";
+  const REG_STATE_VERSION = 1;
+  const FREE_STATE_KEY_FOR_SIG = "dyb_free_state_v1";
+  let regAllowSave = false;
+  let regCurrentSig = "";
+
+  function computeBracketSig(rawRounds) {
+    const json = JSON.stringify([EVENT_META, rawRounds]);
+    let h = 5381;
+    for (let i = 0; i < json.length; i++) h = ((h * 33) ^ json.charCodeAt(i)) >>> 0;
+    return "b" + h.toString(36) + "_" + json.length.toString(36);
+  }
+
+  function saveRegState() {
+    if (!regAllowSave || !regCurrentSig) return;
+    try {
+      localStorage.setItem(REG_STATE_KEY, JSON.stringify({
+        v: REG_STATE_VERSION,
+        sig: regCurrentSig,
+        meta: EVENT_META,
+        activeRound: regActiveRound,
+        rounds: regRounds.map(r => ({
+          num: r.num,
+          matches: r.matches.map(m => ({
+            t1: m.t1.slice(),
+            t2: m.t2.slice(),
+            done: !!m.done,
+            locked: !!m.locked,
+            court1Fixed: !!m.court1Fixed,
+            assignedCourt: m.assignedCourt,
+          })),
+        })),
+      }));
+    } catch (e) {}
+  }
+
+  function restoreRegState() {
+    try {
+      const raw = localStorage.getItem(REG_STATE_KEY);
+      if (!raw) return false;
+      const st = JSON.parse(raw);
+      if (!st || st.v !== REG_STATE_VERSION || st.sig !== regCurrentSig) return false;
+      if (!Array.isArray(st.rounds) || st.rounds.length !== regRounds.length) return false;
+      // 먼저 전체 검증한 뒤에 적용한다 (중간에 깨진 저장본으로 반만 덮어쓰지 않도록)
+      for (let ri = 0; ri < regRounds.length; ri++) {
+        const sr = st.rounds[ri];
+        const rr = regRounds[ri];
+        if (!sr || !Array.isArray(sr.matches) || sr.matches.length !== rr.matches.length) return false;
+        for (let mi = 0; mi < rr.matches.length; mi++) {
+          const sm = sr.matches[mi];
+          if (!sm || !Array.isArray(sm.t1) || !Array.isArray(sm.t2) || sm.t1.length !== 2 || sm.t2.length !== 2) return false;
+        }
+      }
+      const clean = v => (typeof v === "string" ? v.trim() : "");
+      for (let ri = 0; ri < regRounds.length; ri++) {
+        const sr = st.rounds[ri];
+        const rr = regRounds[ri];
+        for (let mi = 0; mi < rr.matches.length; mi++) {
+          const sm = sr.matches[mi];
+          const m = rr.matches[mi];
+          m.t1 = [clean(sm.t1[0]), clean(sm.t1[1])];
+          m.t2 = [clean(sm.t2[0]), clean(sm.t2[1])];
+          m.done = !!sm.done;
+          m.locked = !!sm.locked;
+          m.court1Fixed = !!sm.court1Fixed;
+          m.assignedCourt = (sm.assignedCourt === null || sm.assignedCourt === undefined) ? null : Number(sm.assignedCourt);
+        }
+      }
+      if (Number(st.activeRound) >= 1 && Number(st.activeRound) <= regRounds.length) regActiveRound = Number(st.activeRound);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   function buildFromRaw(rawRounds) {
+    const wasAllowSave = regAllowSave;
+    regAllowSave = false;
     regRounds = rawRounds.map((ms, rIdx) => ({
       num: rIdx + 1,
       matches: ms.slice(0, 12).map((pair, mIdx) => ({
@@ -3209,8 +3431,32 @@
       }))
     }));
     assignCourt1Fairly();
-    syncToFreeGame();
+    regCurrentSig = computeBracketSig(rawRounds);
+    window.__dybBracketSig = regCurrentSig;
+    restoreRegState();
+
+    // 자유게임 연동:
+    // - 저장된 자유게임 상태가 이 대진표와 같은 회차(sig 동일)이면 그대로 유지
+    // - 다른 회차의 저장본이면 새 명단으로 초기화
+    // - 저장본이 없으면 일반게임 명단으로 자동 설정
+    let freeHandled = false;
+    try {
+      const rawFree = localStorage.getItem(FREE_STATE_KEY_FOR_SIG);
+      const savedFree = rawFree ? JSON.parse(rawFree) : null;
+      const ps = getUniquePlayers();
+      if (savedFree && savedFree.sig && savedFree.sig === regCurrentSig) {
+        freeHandled = true;
+        document.getElementById("tabBadgeFree").textContent = `${ps.length}명`;
+      } else if (savedFree && savedFree.sig && savedFree.sig !== regCurrentSig && typeof window.__dybResetFreeForBracket === "function") {
+        window.__dybResetFreeForBracket(ps);
+        freeHandled = true;
+      }
+    } catch (e) {}
+    if (!freeHandled) syncToFreeGame();
+
     renderReg();
+    regAllowSave = true;
+    if (wasAllowSave) saveRegState();
   }
 
   function getUniquePlayers() {
@@ -3360,12 +3606,42 @@
     });
   }
 
-  function syncToFreeGame() {
+  function syncToFreeGame(options) {
     const ps = getUniquePlayers();
     document.getElementById("tabBadgeFree").textContent = `${ps.length}명`;
     if (typeof window.__dybSetFreeRoster === "function") {
-      window.__dybSetFreeRoster(ps);
+      window.__dybSetFreeRoster(ps, options);
     }
+  }
+
+  function isRoundHeaderLine(line) {
+    const s = line.trim();
+    if (!s) return false;
+    // 1R / R1 / 1라운드 / 라운드 1 / 1 게임 / Round 1 모두 한 라운드 제목으로 인식
+    if (/^(?:제\s*)?\d+\s*(?:라운드|게임)(?:[\s:.\-)\]]+.*|)$/i.test(s)) return true;
+    if (/^(?:제\s*)?\d+\s*R(?:[\s:.\-)\]]+.*|)$/i.test(s)) return true;
+    if (/^R\s*\d+(?:[\s:.\-)\]]+.*|)$/i.test(s)) return true;
+    if (/^(?:라운드|ROUND)\s*\d+(?:[\s:.\-)\]]+.*|)$/i.test(s)) return true;
+    return false;
+  }
+
+  function parseMatchTokens(line) {
+    // 줄 앞 번호 접두사만 제거: "1번 ", "1. ", "1) " 같은 형태 (이름 안의 숫자는 건드리지 않음)
+    let s = line.replace(/^\s*\d+\s*(?:번|[.)、])\s*/, "");
+    // 점수(예: 20:25, 21-19, (21-19))만 지우고 이름 끝 숫자(예: 태기2)는 보존
+    s = s.replace(/\(?\s*\d{1,3}\s*[:：~]\s*\d{1,3}\s*\)?/g, " ");
+    s = s.replace(/\(?\s*\d{1,3}\s*[-–]\s*\d{1,3}\s*\)?/g, " ");
+    s = s.replace(/\s+/g, " ").trim();
+    if (!s) return [];
+    let parts = s.split(/\s+(?:vs|VS|Vs|vS|v|V|대)\s+|\t+/).map(x => x.trim()).filter(Boolean);
+    if (parts.length < 2) parts = s.split(/\s*(?:vs|VS|Vs|vS)\s*/i).map(x => x.trim()).filter(Boolean);
+    let tokens = [];
+    if (parts.length >= 2) {
+      parts.forEach(pt => pt.split(/[\s,/]+/).filter(Boolean).forEach(t => tokens.push(t)));
+    } else {
+      tokens = s.split(/[\s,/]+/).filter(Boolean);
+    }
+    return tokens;
   }
 
   function parseBracketText(text) {
@@ -3373,19 +3649,12 @@
     const rounds = [];
     let cur = [];
     lines.forEach(line => {
-      if (/^\d+\s*(라운드|R|r|게임)/.test(line)) {
+      if (isRoundHeaderLine(line)) {
         if (cur.length) rounds.push(cur);
         cur = [];
         return;
       }
-      let cleaned = line.replace(/\d+\s*[:\-]\s*\d+/g, " vs ").replace(/\b\d{1,2}\b/g, " ");
-      let parts = cleaned.split(/\s+(?:vs|VS|Vs|vS|대)\s+|\t+/).map(s => s.trim()).filter(Boolean);
-      let tokens = [];
-      if (parts.length >= 2) {
-        parts.forEach(pt => pt.split(/[\s,/]+/).filter(Boolean).forEach(t => tokens.push(t)));
-      } else {
-        tokens = cleaned.split(/[\s,/]+/).filter(Boolean);
-      }
+      const tokens = parseMatchTokens(line);
       for (let i = 0; i + 3 < tokens.length; i += 4) {
         cur.push([[tokens[i], tokens[i+1]], [tokens[i+2], tokens[i+3]]]);
       }
@@ -3439,6 +3708,7 @@
         document.querySelectorAll("#regRoundPills .reg-rpill").forEach((el, idx) => {
           el.classList.toggle("active", idx + 1 === r.num);
         });
+        saveRegState();
       });
       pills.appendChild(b);
     });
@@ -3602,6 +3872,8 @@
       box.appendChild(wavesWrap);
       list.appendChild(box);
     });
+
+    saveRegState();
   }
 
   // Tabs
@@ -3629,7 +3901,7 @@
   const MC_SCRIPT_KEY = "dyb_mc_script_v4";
   const MC_SCRIPT_OLD_KEYS = ["dyb_mc_script_v2", "dyb_mc_script_v3"];
   const DEFAULT_SCRIPT = [
-    "2027년 1월 3일 (일) 제583회 DYB 첫 정모",
+    "2027년 1월 3일 (일) 제584회 DYB 첫 정모",
     "",
     "안녕하세요 새해 복 많이 받으세요.",
     "14기 회장 삼득입니다",
@@ -3666,12 +3938,19 @@
     "감사합니다."
   ].join("\n");
   const mcInput = document.getElementById("mcScriptInput");
+  // 예전 기본 문구(제583회)가 저장된 기기는 새 기본값(제584회)으로 자동 교체하되, 사용자가 고친 저장본은 그대로 보존
+  const OLD_DEFAULT_SCRIPT_583 = DEFAULT_SCRIPT.replace("제584회", "제583회");
   try {
     const saved = localStorage.getItem(MC_SCRIPT_KEY);
-    mcInput.value = saved !== null ? saved : DEFAULT_SCRIPT;
     if (saved === null) {
+      mcInput.value = DEFAULT_SCRIPT;
       // 이전 버전 키에 남아 있던 예전 기본값 정리 (새 기본값이 바로 보이도록)
       MC_SCRIPT_OLD_KEYS.forEach((k) => localStorage.removeItem(k));
+    } else if (saved === OLD_DEFAULT_SCRIPT_583) {
+      mcInput.value = DEFAULT_SCRIPT;
+      try { localStorage.setItem(MC_SCRIPT_KEY, DEFAULT_SCRIPT); } catch (e) {}
+    } else {
+      mcInput.value = saved;
     }
   } catch (e) {
     mcInput.value = DEFAULT_SCRIPT;
@@ -3689,13 +3968,30 @@
     mcFontSize = Math.max(14, mcFontSize - 2);
     mcInput.style.fontSize = mcFontSize + "px";
   });
+  const scriptClearBar = document.getElementById("scriptClearBar");
   document.getElementById("scriptClearBtn").addEventListener("click", () => {
+    scriptClearBar.classList.add("open");
+  });
+  document.getElementById("scriptClearCancelBtn").addEventListener("click", () => {
+    scriptClearBar.classList.remove("open");
+  });
+  document.getElementById("scriptClearConfirmBtn").addEventListener("click", () => {
     mcInput.value = "";
     try { localStorage.setItem(MC_SCRIPT_KEY, ""); } catch (e) {}
+    scriptClearBar.classList.remove("open");
+    document.getElementById("scriptSaveNote").textContent = "지워짐";
   });
 
+  const regResetDoneBar = document.getElementById("regResetDoneBar");
   document.getElementById("regResetDoneBtn").addEventListener("click", () => {
+    regResetDoneBar.classList.add("open");
+  });
+  document.getElementById("regResetDoneCancelBtn").addEventListener("click", () => {
+    regResetDoneBar.classList.remove("open");
+  });
+  document.getElementById("regResetDoneConfirmBtn").addEventListener("click", () => {
     regRounds.forEach(r => r.matches.forEach(m => { if (!m.locked) m.done = false; }));
+    regResetDoneBar.classList.remove("open");
     renderReg();
   });
 
@@ -3767,20 +4063,79 @@
   // Substitution modal
   const subModal = document.getElementById("subModal");
   const subInput = document.getElementById("subNameInput");
+  function hideSubWarn() {
+    const w = document.getElementById("subWarn");
+    if (w) { w.textContent = ""; w.classList.remove("show"); }
+  }
+  function showSubWarn(msg) {
+    const w = document.getElementById("subWarn");
+    if (w) { w.textContent = msg; w.classList.add("show"); }
+  }
+  // 같은 라운드에 이미 출전 중인 선수인지 검사 (중복 배정 방지)
+  function findSubDuplicate(newName, mode) {
+    if (!subContext || !newName || newName === subContext.oldName) return "";
+    if (mode === "one") {
+      const rIdx = subContext.rIdx;
+      const matches = regRounds[rIdx].matches;
+      for (let mi = 0; mi < matches.length; mi++) {
+        for (const tk of ["t1", "t2"]) {
+          for (let pi = 0; pi < 2; pi++) {
+            if (mi === subContext.mIdx && tk === subContext.teamKey && pi === subContext.pIdx) continue;
+            if (matches[mi][tk][pi] === newName) {
+              return `${newName}님은 이미 ${rIdx+1}라운드 ${mi+1}번 경기에 출전 중이에요. 같은 라운드에 중복 배정할 수 없어요.`;
+            }
+          }
+        }
+      }
+      return "";
+    }
+    // 이 라운드 이후 전체 교체: 교체가 적용되는 라운드에 newName이 이미 있으면 그 라운드에서 중복이 생긴다.
+    for (let ri = subContext.rIdx; ri < regRounds.length; ri++) {
+      const matches = regRounds[ri].matches;
+      let hasOld = false;
+      let dupAt = null;
+      for (let mi = 0; mi < matches.length; mi++) {
+        const mm = matches[mi];
+        const eligible = !mm.locked && !mm.done;
+        for (const tk of ["t1", "t2"]) {
+          for (let pi = 0; pi < 2; pi++) {
+            if (mm[tk][pi] === subContext.oldName && eligible) hasOld = true;
+            if (mm[tk][pi] === newName) dupAt = { mi };
+          }
+        }
+      }
+      if (hasOld && dupAt) {
+        return `${newName}님은 이미 ${ri+1}라운드 ${dupAt.mi+1}번 경기에 있어요. ${ri+1}라운드에 중복 배정할 수 없어요.`;
+      }
+    }
+    return "";
+  }
+
   function openSubModal(rIdx, mIdx, teamKey, pIdx, oldName) {
     subContext = { rIdx, mIdx, teamKey, pIdx, oldName };
     document.getElementById("subModalTitle").textContent = `${rIdx+1}R ${mIdx+1}번 · "${oldName}" 선수 교체`;
     subInput.value = "";
+    hideSubWarn();
     const pickBox = document.getElementById("subPickChips");
     pickBox.innerHTML = "";
+    // 이 라운드에 이미 출전 중인 선수는 표시해 두고, 고르면 경고한다.
+    const roundNames = new Set();
+    regRounds[rIdx].matches.forEach(mm => [...mm.t1, ...mm.t2].forEach(n => { if (n) roundNames.add(n); }));
+    roundNames.delete(oldName);
     getUniquePlayers().filter(n => n !== oldName).forEach(name => {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "reg-chip pick";
+      b.className = "reg-chip pick" + (roundNames.has(name) ? " in-round" : "");
       b.textContent = name;
-      b.addEventListener("click", () => { subInput.value = name; });
+      if (roundNames.has(name)) b.title = `이미 ${rIdx+1}R에 출전 중`;
+      b.addEventListener("click", () => {
+        subInput.value = name;
+        const warn = findSubDuplicate(name, "one");
+        if (warn) showSubWarn(warn); else hideSubWarn();
+      });
       pickBox.appendChild(b);
     });
+    subInput.oninput = () => hideSubWarn();
     subModal.classList.add("open");
     setTimeout(() => subInput.focus(), 50);
   }
@@ -3788,27 +4143,37 @@
   subModal.addEventListener("click", e => { if (e.target === subModal) subModal.classList.remove("open"); });
   document.getElementById("subApplyOneBtn").addEventListener("click", () => {
     const newName = subInput.value.trim();
-    if (!newName || !subContext) return;
+    if (!subContext) return;
+    if (!newName) { showSubWarn("새로 넣을 선수 이름을 입력하거나 아래 참석자에서 선택해 주세요."); return; }
+    const warn = findSubDuplicate(newName, "one");
+    if (warn) { showSubWarn(warn); return; }
+    if (newName === subContext.oldName) { subModal.classList.remove("open"); return; }
     const m = regRounds[subContext.rIdx].matches[subContext.mIdx];
-    if (m.locked) return;
+    if (m.locked) { showSubWarn("확정(🔒)된 경기는 교체할 수 없어요."); return; }
     m[subContext.teamKey][subContext.pIdx] = newName;
     subModal.classList.remove("open");
-    syncToFreeGame();
+    syncToFreeGame({ prune: false });
     renderReg();
   });
   document.getElementById("subApplyFutureBtn").addEventListener("click", () => {
     const newName = subInput.value.trim();
-    if (!newName || !subContext) return;
+    if (!subContext) return;
+    if (!newName) { showSubWarn("새로 넣을 선수 이름을 입력하거나 아래 참석자에서 선택해 주세요."); return; }
+    const warn = findSubDuplicate(newName, "future");
+    if (warn) { showSubWarn(warn); return; }
+    if (newName === subContext.oldName) { subModal.classList.remove("open"); return; }
     for (let ri = subContext.rIdx; ri < regRounds.length; ri++) {
       regRounds[ri].matches.forEach(m => {
         if (m.locked) return;
+        // 이미 완료(done)된 경기(미확정 포함)는 교체 대상에서 제외
+        if (m.done) return;
         ["t1","t2"].forEach(tk => {
           m[tk] = m[tk].map(p => p === subContext.oldName ? newName : p);
         });
       });
     }
     subModal.classList.remove("open");
-    syncToFreeGame();
+    syncToFreeGame({ prune: false });
     renderReg();
   });
 
