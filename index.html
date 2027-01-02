@@ -1890,6 +1890,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
 .sc-err{color:#c92a2a;font-size:13px;font-weight:700;margin-top:8px;min-height:1em}
 /* 실시간 동기화 상태 배지 */
 .sc-head-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.reg-brand-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .sc-sync{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--tag-bg);color:var(--muted);font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap}
 .sc-sync-dot{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:0 0 auto}
 .sc-sync[data-state="live"]{background:#e8f5ec;border-color:#b7e0c4;color:#1b6b43}
@@ -2245,7 +2246,10 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
 <section id="regularView" class="active">
   <div class="reg-topbar">
     <div class="reg-brand">
-      <h1>DYB 일반게임 진행표</h1>
+      <div class="reg-brand-row">
+        <h1>DYB 일반게임 진행표</h1>
+        <span class="sc-sync" id="regSync" data-state="connecting" role="status" aria-live="polite"><span class="sc-sync-dot" aria-hidden="true"></span><span id="regSyncText">동기화 중</span></span>
+      </div>
       <div class="reg-meta" id="regMeta">2027년 1월 3일 (일) · 제584회 · 참석 48명 · 6라운드 · 72경기</div>
     </div>
     <div class="reg-actions">
@@ -2427,6 +2431,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
   <header class="topbar">
     <div class="brand">
       <h1>DYB 자유게임 대진표</h1>
+      <span class="sc-sync" id="freeSync" data-state="connecting" role="status" aria-live="polite"><span class="sc-sync-dot" aria-hidden="true"></span><span id="freeSyncText">동기화 중</span></span>
       <span class="meta" id="headerMeta">출석 40명 · 자동 저장됨</span>
     </div>
     <div class="actions">
@@ -2596,6 +2601,8 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
         hideAssigned,
       }));
     } catch (e) {}
+    // 서버 실시간 동기화(app_state/free_state)로 이 기기의 변경을 알린다
+    if (typeof window.__dybStateChanged === "function") window.__dybStateChanged("free_state");
   }
 
   function restoreFreeState() {
@@ -2647,6 +2654,60 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     if (hideAssignedBtn) hideAssignedBtn.classList.remove("active");
     renderAll();
   };
+
+  // ── 서버 실시간 동기화(app_state/free_state) 인터페이스 ──
+  // 서버에 올리는 값: 명단·게임 수·게임판 배치·잠금 해제 (화면 커서 targetRound 등은 기기마다 다른 UI라 제외)
+  function exportFreeSync() {
+    return {
+      v: FREE_STATE_VERSION,
+      sig: freeStateSig(),
+      players: players.slice(),
+      roundCount: roundCount,
+      boards: boards,
+      unlocked: Array.from(unlockedMatches)
+    };
+  }
+  function freeHasProgress() {
+    for (var fr = 1; fr <= roundCount; fr++) {
+      var fb = boards[fr] || [];
+      for (var fg = 0; fg < fb.length; fg++) {
+        var fsl = fb[fg] || [];
+        for (var fi = 0; fi < fsl.length; fi++) if (fsl[fi]) return true;
+      }
+    }
+    return false;
+  }
+  // 다른 기기에서 바뀐 자유게임 상태를 이 화면에 적용 (localStorage 캐시 갱신 + 즉시 재렌더링)
+  function applyFreeRemote(st) {
+    if (!st || st.v !== FREE_STATE_VERSION) return false;
+    if (st.sig && st.sig !== freeStateSig()) return false;
+    if (!Array.isArray(st.players) || !st.boards || typeof st.boards !== "object") return false;
+    var rc = Math.max(1, Math.min(MAX_GAMES, Number(st.roundCount) || 2));
+    var nextBoards = {};
+    for (var r = 1; r <= rc; r++) {
+      var src = Array.isArray(st.boards[r]) ? st.boards[r] : [];
+      nextBoards[r] = Array.from({ length: MAX_GAMES }, function (_, g) {
+        var slots = Array.isArray(src[g]) ? src[g] : [];
+        return Array.from({ length: 4 }, function (__, s) {
+          return (typeof slots[s] === "string" && slots[s]) ? slots[s] : null;
+        });
+      });
+    }
+    players = Array.from(new Set(st.players.map(function (s) { return String(s || "").trim(); }).filter(Boolean))).sort(koSort);
+    boards = nextBoards;
+    roundCount = rc;
+    unlockedMatches.clear();
+    (Array.isArray(st.unlocked) ? st.unlocked : []).forEach(function (k) { if (typeof k === "string") unlockedMatches.add(k); });
+    targetRound = Math.max(1, Math.min(rc, Number(targetRound) || 1));
+    if (targetSlot) {
+      var ts = targetSlot;
+      if (!(ts.round >= 1 && ts.round <= rc && ts.game >= 0 && ts.game < MAX_GAMES && ts.slot >= 0 && ts.slot < 4)) targetSlot = null;
+    }
+    viewStartRound = Math.max(1, Math.min(Math.max(1, rc - 1), Number(viewStartRound) || 1));
+    renderAll();
+    return true;
+  }
+  window.__dybFreeSync = { getPayload: exportFreeSync, apply: applyFreeRemote, hasProgress: freeHasProgress };
 
   function getRounds() {
     return Array.from({ length: roundCount }, (_, i) => i + 1);
@@ -3548,6 +3609,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
   const FREE_STATE_KEY_FOR_SIG = "dyb_free_state_v1";
   let regAllowSave = false;
   let regCurrentSig = "";
+  let lastRawRounds = null;
 
   function computeBracketSig(rawRounds) {
     const json = JSON.stringify([EVENT_META, rawRounds]);
@@ -3577,6 +3639,8 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
         })),
       }));
     } catch (e) {}
+    // 서버 실시간 동기화(app_state/regular_state)로 이 기기의 변경을 알린다
+    if (typeof window.__dybStateChanged === "function") window.__dybStateChanged("regular_state");
   }
 
   function restoreRegState() {
@@ -3621,6 +3685,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
   function buildFromRaw(rawRounds) {
     const wasAllowSave = regAllowSave;
     regAllowSave = false;
+    lastRawRounds = rawRounds;
     regRounds = rawRounds.map((ms, rIdx) => ({
       num: rIdx + 1,
       matches: ms.slice(0, 12).map((pair, mIdx) => ({
@@ -4235,6 +4300,8 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     // 직접 넣은 대진표를 저장해 두어 새로고침해도 그 대진표와 진행 상태가 유지되게 한다 (같은 회차(EVENT_META)에서만 사용)
     try { localStorage.setItem("dyb_bracket_v1", JSON.stringify({ meta: EVENT_META, raw: parsed })); } catch (e) {}
     buildFromRaw(parsed);
+    // 새 대진표를 서버(app_state/regular_bracket)에도 알린다
+    if (typeof window.__dybStateChanged === "function") window.__dybStateChanged("regular_bracket");
     bracketConfirmBar.classList.remove("open");
     bModal.classList.remove("open");
   }
@@ -4467,6 +4534,95 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     regAllowSave = false;
     buildFromRaw(SAMPLE_ROUNDS);
   }
+
+  // ── 서버 실시간 동기화(app_state/regular_state · regular_bracket) 인터페이스 ──
+  // 서버에 올리는 값: 대진표 서명(sig)과 라운드별 경기 상태(선수·완료·확정·1코트·코트 배정).
+  // activeRound는 화면 스크롤 위치라 기기별 UI로 두고 올리지 않는다.
+  function exportRegSync() {
+    if (!regCurrentSig) return null;
+    return {
+      v: REG_STATE_VERSION,
+      sig: regCurrentSig,
+      meta: EVENT_META,
+      rounds: regRounds.map(function (r) {
+        return {
+          num: r.num,
+          matches: r.matches.map(function (m) {
+            return {
+              t1: m.t1.slice(),
+              t2: m.t2.slice(),
+              done: !!m.done,
+              locked: !!m.locked,
+              court1Fixed: !!m.court1Fixed,
+              assignedCourt: m.assignedCourt
+            };
+          })
+        };
+      })
+    };
+  }
+  function regHasProgress() {
+    return regRounds.some(function (r) {
+      return r.matches.some(function (m) { return !!m.done || !!m.locked; });
+    });
+  }
+  // 다른 기기에서 바뀐 일반게임 진행 상태를 이 화면에 적용 (대진표 회차 sig가 같을 때만)
+  function applyRegRemote(st) {
+    if (!st || st.v !== REG_STATE_VERSION || st.sig !== regCurrentSig) return false;
+    if (!Array.isArray(st.rounds) || st.rounds.length !== regRounds.length) return false;
+    // 먼저 전체를 검증한 뒤 적용한다 (중간에 깨진 값으로 반만 덮어쓰지 않도록)
+    for (let ri = 0; ri < regRounds.length; ri++) {
+      const sr = st.rounds[ri];
+      const rr = regRounds[ri];
+      if (!sr || !Array.isArray(sr.matches) || sr.matches.length !== rr.matches.length) return false;
+      for (let mi = 0; mi < rr.matches.length; mi++) {
+        const sm = sr.matches[mi];
+        if (!sm || !Array.isArray(sm.t1) || !Array.isArray(sm.t2) || sm.t1.length !== 2 || sm.t2.length !== 2) return false;
+      }
+    }
+    const clean = v => (typeof v === "string" ? v.trim() : "");
+    for (let ri2 = 0; ri2 < regRounds.length; ri2++) {
+      const sr2 = st.rounds[ri2];
+      const rr2 = regRounds[ri2];
+      for (let mi2 = 0; mi2 < rr2.matches.length; mi2++) {
+        const sm2 = sr2.matches[mi2];
+        const mm = rr2.matches[mi2];
+        mm.t1 = [clean(sm2.t1[0]), clean(sm2.t1[1])];
+        mm.t2 = [clean(sm2.t2[0]), clean(sm2.t2[1])];
+        mm.done = !!sm2.done;
+        mm.locked = !!sm2.locked;
+        mm.court1Fixed = !!sm2.court1Fixed;
+        mm.assignedCourt = (sm2.assignedCourt === null || sm2.assignedCourt === undefined) ? null : Number(sm2.assignedCourt);
+      }
+    }
+    renderReg();
+    return true;
+  }
+  function getBracketPayload() {
+    if (!lastRawRounds) return null;
+    return { meta: EVENT_META, raw: lastRawRounds };
+  }
+  function isCustomBracket() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("dyb_bracket_v1") || "null");
+      return !!(saved && saved.meta === EVENT_META && Array.isArray(saved.raw) && saved.raw.length);
+    } catch (e) { return false; }
+  }
+  // 다른 기기에서 넣은 대진표로 이 화면의 대진표를 바꾼다 (진행 상태는 뒤이어 오는 regular_state로 채워진다)
+  function applyRemoteBracket(raw) {
+    if (!Array.isArray(raw) || !raw.length) return false;
+    try { localStorage.setItem("dyb_bracket_v1", JSON.stringify({ meta: EVENT_META, raw: raw })); } catch (e) {}
+    buildFromRaw(raw);
+    return true;
+  }
+  window.__dybRegSync = {
+    getPayload: exportRegSync,
+    apply: applyRegRemote,
+    hasProgress: regHasProgress,
+    getBracketPayload: getBracketPayload,
+    isCustomBracket: isCustomBracket,
+    applyBracket: applyRemoteBracket
+  };
 })();
 </script>
 
@@ -4855,6 +5011,268 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
   $("tabBtnSchedule").addEventListener("click", render);
   render();
   initSync();
+})();
+</script>
+
+<script id="appstate-sync">
+/* 일반게임 진행표(regular_state·regular_bracket) · 자유게임 대진표(free_state) 실시간 서버 저장·동기화.
+   - 일정 탭(schedule-script)이 만든 Firebase 앱(apps[0])과 Firestore 인스턴스를 그대로 재사용한다 (중복 initializeApp 금지).
+   - Firestore app_state/{stateId} 문서: { payload: JSON 문자열, updatedAt: serverTimestamp, clientId: 이 탭 id }
+   - 자기 자신의 쓰기(hasPendingWrites 또는 clientId 일치)는 무시하고, 다른 기기의 변경만 localStorage 캐시와 화면에 반영한다.
+   - SDK를 못 불러오는 환경(오프라인·미니앱 미리보기)에서는 '오프라인 캐시' 배지 + 기존 localStorage로만 동작한다. */
+(function () {
+  "use strict";
+  var FIREBASE_CONFIG = {
+    apiKey: "AIzaSyDUhfzyaZMb-HVU3PeR1xGpW6r2vf1nnZc",
+    authDomain: "dyb-schedule-2027.firebaseapp.com",
+    projectId: "dyb-schedule-2027",
+    storageBucket: "dyb-schedule-2027.firebasestorage.app",
+    messagingSenderId: "64134203612",
+    appId: "1:64134203612:web:ad5fc877c3802afd888c19"
+  };
+  var COLLECTION = "app_state";
+  var IDS = ["regular_bracket", "regular_state", "free_state"];
+  var MAX_PAYLOAD = 200 * 1024;
+  var DEBOUNCE_MS = 320;
+  var SYNC_TEXT = { connecting: "동기화 중", live: "실시간 연결됨", offline: "오프라인 캐시" };
+
+  function $(id) { return document.getElementById(id); }
+
+  // 이 탭을 구분하는 id (탭마다 따로 생긴다 — 자기 자신이 보낸 쓰기를 알아보는 데 쓴다)
+  var clientId = "";
+  try {
+    clientId = sessionStorage.getItem("dyb_sync_client_id") || "";
+    if (!clientId) {
+      clientId = "c" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+      sessionStorage.setItem("dyb_sync_client_id", clientId);
+    }
+  } catch (e) {
+    clientId = "c" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+  }
+
+  var db = null;
+  try {
+    if (typeof firebase !== "undefined" && firebase.initializeApp && firebase.firestore) {
+      if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      db = firebase.firestore();
+    }
+  } catch (e) { db = null; }
+
+  // ── 동기화 상태 배지 (일반게임 헤더 · 자유게임 헤더) ──
+  function paint(st) {
+    ["regSync", "freeSync"].forEach(function (boxId) {
+      var box = $(boxId);
+      if (!box) return;
+      box.setAttribute("data-state", st);
+      var txt = $(boxId + "Text");
+      if (txt) txt.textContent = SYNC_TEXT[st] || st;
+    });
+  }
+  function markError(err) {
+    var msg = err && err.code ? String(err.code).split("/").pop() : (err && err.message ? err.message : "error");
+    ["regSync", "freeSync"].forEach(function (boxId) {
+      var box = $(boxId);
+      if (box) box.title = "서버 동기화 오류: " + msg;
+    });
+    try { console.warn("[dyb app_state sync]", msg, err); } catch (e2) {}
+  }
+
+  var firstSeen = 0;       // 첫 스냅샷을 받은 문서 수
+  var slow = false;        // 6초 안에 첫 스냅샷이 없으면 오프라인 캐시로 표시
+  var listenerError = false;
+  var writeFailed = false;
+  var inflight = 0;
+  var applyDepth = 0;      // 다른 기기 상태를 적용하는 중 (그 반동으로 되쓰지 않도록)
+  var lastKnown = {};      // id -> 서버에 있다고 아는 payload 문자열
+  var pendingRemote = {};  // id -> 대진표가 먼저 바뀐 뒤에 적용해야 할 원격 payload
+  var timers = {};
+  var bootstrapped = {};
+
+  function refresh() {
+    var st;
+    if (!db || listenerError || writeFailed) st = "offline";
+    else if (firstSeen === 0 && slow) st = "offline";
+    else if (firstSeen < IDS.length || inflight > 0) st = "connecting";
+    else st = "live";
+    paint(st);
+  }
+
+  function apiFor(id) {
+    if (id === "free_state") return window.__dybFreeSync || null;
+    if (id === "regular_state" || id === "regular_bracket") return window.__dybRegSync || null;
+    return null;
+  }
+  function payloadOf(id) {
+    var api = apiFor(id);
+    if (!api) return null;
+    try {
+      if (id === "regular_bracket") return api.getBracketPayload ? api.getBracketPayload() : null;
+      return api.getPayload ? api.getPayload() : null;
+    } catch (e) { return null; }
+  }
+
+  // ── 이 기기에서 바뀌면(체크·확정·교체·초기화·드래그·명단 등) 잠깐 모았다가 서버에 저장 ──
+  function scheduleWrite(id) {
+    if (!db || applyDepth > 0) return;
+    if (timers[id]) clearTimeout(timers[id]);
+    timers[id] = setTimeout(function () { timers[id] = null; flush(id); }, DEBOUNCE_MS);
+  }
+  window.__dybStateChanged = function (id) {
+    if (IDS.indexOf(id) < 0) return;
+    scheduleWrite(id);
+  };
+
+  function flush(id) {
+    if (!db || !apiFor(id)) return false;
+    var obj = payloadOf(id);
+    if (!obj) return false;
+    var str;
+    try { str = JSON.stringify(obj); } catch (e) { return false; }
+    if (!str || str === lastKnown[id]) return false;   // 서버에 이미 같은 내용
+    if (str.length > MAX_PAYLOAD) { markError({ message: "payload too large" }); return false; }
+    var prev = lastKnown[id];
+    lastKnown[id] = str;
+    inflight++;
+    writeFailed = false;
+    refresh();
+    var req;
+    try {
+      req = db.collection(COLLECTION).doc(id).set({
+        payload: str,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        clientId: clientId
+      });
+    } catch (e) {
+      inflight = Math.max(0, inflight - 1);
+      lastKnown[id] = prev;
+      writeFailed = true;
+      markError(e);
+      refresh();
+      return false;
+    }
+    if (req && typeof req.then === "function") {
+      req.then(function () {
+        inflight = Math.max(0, inflight - 1);
+        refresh();
+      }, function (err) {
+        inflight = Math.max(0, inflight - 1);
+        lastKnown[id] = prev;      // 실패했으니 다음 변경 때 다시 시도한다
+        writeFailed = true;
+        markError(err);
+        refresh();
+      });
+    } else {
+      inflight = Math.max(0, inflight - 1);
+      refresh();
+    }
+    return true;
+  }
+
+  // ── 다른 기기의 상태를 이 화면에 적용 ──
+  function applyRemote(id, str) {
+    var obj;
+    try { obj = JSON.parse(str); } catch (e) { return false; }
+    if (!obj) return false;
+    var ok = false;
+    applyDepth++;
+    try {
+      if (id === "regular_bracket") {
+        var reg = window.__dybRegSync;
+        if (reg && typeof reg.applyBracket === "function" && Array.isArray(obj.raw)) {
+          ok = reg.applyBracket(obj.raw);
+          if (ok) {
+            var after = payloadOf(id);
+            if (after) lastKnown[id] = JSON.stringify(after);
+            // 대진표가 바뀌면, 그 전에 먼저 받아 둔 진행 상태·자유게임 상태가 이제 맞을 수 있다
+            ["regular_state", "free_state"].forEach(function (other) {
+              if (pendingRemote[other]) {
+                var queued = pendingRemote[other];
+                pendingRemote[other] = null;
+                applyRemote(other, queued);
+              }
+            });
+          }
+        }
+      } else {
+        var api = apiFor(id);
+        if (api && typeof api.apply === "function") {
+          ok = api.apply(obj);
+          if (ok) {
+            var mine = payloadOf(id);
+            if (mine) lastKnown[id] = JSON.stringify(mine);
+          } else {
+            pendingRemote[id] = str;   // 아직 못 적용 (대진표 회차가 다름) → 대진표가 반영되면 다시 시도
+          }
+        }
+      }
+    } catch (e) {
+      ok = false;
+      try { console.warn("[dyb app_state sync] apply failed", id, e); } catch (e2) {}
+    }
+    applyDepth--;
+    return ok;
+  }
+
+  // 서버에 아직 문서가 없을 때: 이 기기에만 있던 진행 기록이 있으면 그대로 올려 보존한다.
+  // 빈 기본값(제584회 48명·72경기)이면 아무것도 올리지 않고 그대로 둔다.
+  function bootstrapLocal(id) {
+    try {
+      if (id === "regular_state") {
+        var reg = apiFor(id);
+        if (reg && typeof reg.hasProgress === "function" && reg.hasProgress()) return flush(id);
+      } else if (id === "free_state") {
+        var free = apiFor(id);
+        if (free && typeof free.hasProgress === "function" && free.hasProgress()) return flush(id);
+      } else if (id === "regular_bracket") {
+        var reg2 = apiFor(id);
+        if (reg2 && typeof reg2.isCustomBracket === "function" && reg2.isCustomBracket()) return flush(id);
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function onSnap(id, snap) {
+    if (!bootstrapped[id]) { bootstrapped[id] = true; firstSeen++; slow = false; }
+    if (!snap.exists) {
+      // 첫 스냅샷인데 문서가 없다 → 이 기기 상태로 시작하고, 기준값을 지금 화면 상태로 둔다
+      var wrote = bootstrapLocal(id);
+      if (!wrote) {
+        var localObj = payloadOf(id);
+        if (localObj && lastKnown[id] === undefined) {
+          try { lastKnown[id] = JSON.stringify(localObj); } catch (e) {}
+        }
+      }
+      refresh();
+      return;
+    }
+    var data = snap.data() || {};
+    var str = typeof data.payload === "string" ? data.payload : "";
+    if (!str) { refresh(); return; }
+    if (snap.metadata && snap.metadata.hasPendingWrites) { refresh(); return; }     // 이 탭이 방금 보낸 로컬 쓰기
+    if (data.clientId && data.clientId === clientId) { lastKnown[id] = str; refresh(); return; } // 이 탭이 보낸 쓰기의 확인
+    lastKnown[id] = str;
+    applyRemote(id, str);
+    refresh();
+  }
+
+  if (!db) { paint("offline"); return; }
+
+  try {
+    IDS.forEach(function (id) {
+      db.collection(COLLECTION).doc(id).onSnapshot(function (snap) {
+        try { onSnap(id, snap); } catch (e) { try { console.warn("[dyb app_state sync] snapshot error", id, e); } catch (e2) {} }
+      }, function (err) {
+        listenerError = true;
+        markError(err);
+        refresh();
+      });
+    });
+  } catch (e) {
+    listenerError = true;
+    markError(e);
+  }
+  refresh();
+  setTimeout(function () { if (firstSeen === 0) { slow = true; refresh(); } }, 6000);
 })();
 </script>
 
