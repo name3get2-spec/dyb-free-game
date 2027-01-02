@@ -1851,7 +1851,10 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
 .sc-nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px}
 .sc-nav .sc-range{flex:1;text-align:center;font-weight:800;font-size:15px;min-width:110px}
 .sc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.sc-months{display:grid;grid-template-columns:1fr;gap:12px}
+.sc-months{display:grid;grid-template-columns:1fr;gap:12px;touch-action:pan-y}
+.sc-months[data-layout="landscape2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sc-months[data-layout="portrait4"]{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,auto);grid-auto-flow:column}
+.sc-hint{margin-top:6px;text-align:center;font-size:11px;font-weight:600;line-height:1.4;color:var(--muted)}
 .sc-month{padding:14px 8px}
 .sc-month h3{padding:0 6px 10px}
 .sc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
@@ -1872,7 +1875,6 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
 .sc-item b{display:block;font-size:15px} .sc-item small{display:block;color:var(--muted);font-size:12.5px;line-height:1.5;overflow-wrap:anywhere}
 .sc-empty{color:var(--muted);font-size:13.5px;padding:12px 0}
 @media (min-width:768px){
-  .sc-months{grid-template-columns:repeat(2,minmax(0,1fr))}
   .sc-day,.sc-blank{min-height:56px}
 }
 .sc-modal{position:fixed;inset:0;z-index:200;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
@@ -2382,6 +2384,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
       <button class="btn" id="scNextBtn" type="button" aria-label="다음">▶</button>
       <button class="btn" id="scTodayBtn" type="button">오늘</button>
     </div>
+    <div class="sc-hint" id="scSwipeHint">↔ 좌우로 스와이프: 1달씩 이동</div>
   </div>
   <div class="sc-months" id="scMonths"></div>
   <div class="sc-card">
@@ -4496,7 +4499,19 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
   const $ = id => document.getElementById(id);
   const pad = n => String(n).padStart(2, "0");
   const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
-  const wide = window.matchMedia("(min-width: 768px)");
+  // 화면 방향·너비별 달력 배치: 세로 태블릿 4달(2×2 세로 우선), 가로 2달, 모바일 1달
+  function getLayout() {
+    const w = window.innerWidth || document.documentElement.clientWidth || 0;
+    const h = window.innerHeight || document.documentElement.clientHeight || 0;
+    const landscape = window.matchMedia
+      ? window.matchMedia("(orientation: landscape)").matches
+      : w > h;
+    if (w >= 768 && !landscape) return { mode: "portrait4", count: 4, step: 2 };
+    if (w >= 600 && landscape) return { mode: "landscape2", count: 2, step: 1 };
+    return { mode: "portrait1", count: 1, step: 1 };
+  }
+  let curLayout = getLayout();
+  let lastSwipeAt = 0;
 
   function valid(e) {
     return e && typeof e.id === "string" && typeof e.title === "string" && e.title.trim() &&
@@ -4671,17 +4686,21 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
   }
 
   function render() {
-    const count = wide.matches ? 4 : 1;
+    curLayout = getLayout();
+    const count = curLayout.count;
     const months = [];
     for (let i = 0; i < count; i++) months.push(new Date(cursor.getFullYear(), cursor.getMonth() + i, 1));
     const label = d => d.getFullYear() + "년 " + (d.getMonth() + 1) + "월";
     $("scRange").textContent = count === 1 ? label(months[0]) : label(months[0]) + " ~ " + label(months[count - 1]);
+    const hint = $("scSwipeHint");
+    if (hint) hint.textContent = "↔ 좌우로 스와이프: " + curLayout.step + "달씩 이동";
     const box = $("scMonths");
+    box.dataset.layout = curLayout.mode;
     box.textContent = "";
     months.forEach(m => box.appendChild(monthCard(m.getFullYear(), m.getMonth())));
 
     const keys = months.map(m => ymd(m).slice(0, 7));
-    $("scListTitle").textContent = count === 1 ? (months[0].getMonth() + 1) + "월 일정" : "표시 중인 4개월 일정";
+    $("scListTitle").textContent = count === 1 ? (months[0].getMonth() + 1) + "월 일정" : "표시 중인 " + count + "개월 일정";
     const ul = $("scList");
     ul.textContent = "";
     const list = sorted().filter(e => keys.includes(e.date.slice(0, 7)));
@@ -4765,6 +4784,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     openModal(null, ymd(sameMonth ? now : cursor));
   });
   $("scMonths").addEventListener("click", e => {
+    if (Date.now() - lastSwipeAt < 400) { e.preventDefault(); e.stopPropagation(); return; }
     const b = e.target.closest(".sc-day");
     if (b) openModal(null, b.dataset.date);
   });
@@ -4774,13 +4794,64 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     if (ev) openModal(ev);
   });
   function move(dir) {
-    cursor = new Date(cursor.getFullYear(), cursor.getMonth() + dir * (wide.matches ? 4 : 1), 1);
+    cursor = new Date(cursor.getFullYear(), cursor.getMonth() + dir * curLayout.step, 1);
     render();
   }
   $("scPrevBtn").addEventListener("click", () => move(-1));
   $("scNextBtn").addEventListener("click", () => move(1));
   $("scTodayBtn").addEventListener("click", () => { cursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1); render(); });
-  if (wide.addEventListener) wide.addEventListener("change", render); else wide.addListener(render);
+
+  // 화면 회전·크기 변경 시 배치(달 수)와 이동 단위(step)를 즉시 다시 계산
+  function onViewportChange() {
+    const next = getLayout();
+    if (next.mode !== curLayout.mode) render();
+  }
+  window.addEventListener("resize", onViewportChange);
+  window.addEventListener("orientationchange", onViewportChange);
+
+  // 좌우 스와이프로 달 이동 (터치 + 마우스/펜 드래그, 세로 스크롤·날짜 탭은 그대로)
+  let swipeStart = null;
+  const SWIPE_MIN = 40;
+  function swipeIgnored(target) {
+    if (!target || typeof target.closest !== "function") return true;
+    if (target.closest(".sc-modal, .sc-sheet, input, textarea, select, .sc-nav")) return true;
+    const hscroll = target.closest(".sc-hscroll");
+    if (hscroll && hscroll.scrollWidth > hscroll.clientWidth + 4) return true;
+    return false;
+  }
+  function swipeEnd(x, y) {
+    const s = swipeStart;
+    swipeStart = null;
+    if (!s) return;
+    const dx = x - s.x;
+    const dy = y - s.y;
+    if (Math.abs(dx) >= SWIPE_MIN && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      lastSwipeAt = Date.now();
+      move(dx < 0 ? 1 : -1);
+    }
+  }
+  const swipeArea = $("scMonths");
+  swipeArea.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1 || swipeIgnored(e.target)) { swipeStart = null; return; }
+    const t = e.touches[0];
+    swipeStart = { x: t.clientX, y: t.clientY };
+  }, { passive: true });
+  swipeArea.addEventListener("touchend", e => {
+    const t = e.changedTouches && e.changedTouches[0];
+    if (t) swipeEnd(t.clientX, t.clientY); else swipeStart = null;
+  }, { passive: true });
+  swipeArea.addEventListener("touchcancel", () => { swipeStart = null; }, { passive: true });
+  // 마우스·펜은 pointer 이벤트로 (터치는 touch 이벤트와 중복되지 않게 제외)
+  swipeArea.addEventListener("pointerdown", e => {
+    if (e.pointerType === "touch" || e.button !== 0 || swipeIgnored(e.target)) { swipeStart = null; return; }
+    swipeStart = { x: e.clientX, y: e.clientY };
+  });
+  swipeArea.addEventListener("pointerup", e => {
+    if (e.pointerType === "touch") return;
+    swipeEnd(e.clientX, e.clientY);
+  });
+  swipeArea.addEventListener("pointercancel", () => { swipeStart = null; });
+
   $("tabBtnSchedule").addEventListener("click", render);
   render();
   initSync();
