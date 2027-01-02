@@ -1886,6 +1886,20 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
 .sc-actions{display:flex;gap:8px;margin-top:16px}
 .sc-actions .btn{flex:1;min-height:44px}
 .sc-err{color:#c92a2a;font-size:13px;font-weight:700;margin-top:8px;min-height:1em}
+/* 실시간 동기화 상태 배지 */
+.sc-head-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.sc-sync{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--tag-bg);color:var(--muted);font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap}
+.sc-sync-dot{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:0 0 auto}
+.sc-sync[data-state="live"]{background:#e8f5ec;border-color:#b7e0c4;color:#1b6b43}
+.sc-sync[data-state="live"] .sc-sync-dot{background:#1e8e5a}
+.sc-sync[data-state="connecting"]{background:#fff5e0;border-color:#f0dba6;color:#8a5200}
+.sc-sync[data-state="connecting"] .sc-sync-dot{background:var(--gold)}
+.sc-note{margin-top:8px;font-size:12.5px;font-weight:700;color:#8a5200;line-height:1.45}
+@media (prefers-color-scheme:dark){
+  .sc-sync[data-state="live"]{background:#123524;border-color:#1f5c3d;color:#8ee0b0}
+  .sc-sync[data-state="connecting"]{background:#3a2c10;border-color:#6b5217;color:#ffd27a}
+  .sc-note{color:#ffd27a}
+}
 </style>
 </head>
 <body>
@@ -2355,9 +2369,13 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
 <section id="scheduleView">
   <div class="sc-card">
     <div class="sc-head">
-      <h2>📅 일정</h2>
+      <div class="sc-head-title">
+        <h2>📅 일정</h2>
+        <span class="sc-sync" id="scSync" data-state="connecting" role="status" aria-live="polite"><span class="sc-sync-dot" aria-hidden="true"></span><span id="scSyncText">동기화 중</span></span>
+      </div>
       <button class="btn primary" id="scAddBtn" type="button">+ 일정 추가</button>
     </div>
+    <div class="sc-note" id="scNote" role="alert" style="display:none"></div>
     <div class="sc-nav">
       <button class="btn" id="scPrevBtn" type="button" aria-label="이전">◀</button>
       <div class="sc-range" id="scRange" aria-live="polite"></div>
@@ -4449,10 +4467,23 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
 })();
 </script>
 
+<script src="https://www.gstatic.com/firebasejs/12.9.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore-compat.js"></script>
 <script id="schedule-script">
 (function () {
   const KEY = "dyb_schedule_v1";
   const TYPES = { regular: "정모", wed: "수요벙개", etc: "기타" };
+  // Firebase 실시간 동기화 구성 (Firebase 웹 앱의 공개 클라이언트 설정 — 비밀 키 아님)
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyDUhfzyaZMb-HVU3PeR1xGpW6r2vf1nnZc",
+    authDomain: "dyb-schedule-2027.firebaseapp.com",
+    projectId: "dyb-schedule-2027",
+    storageBucket: "dyb-schedule-2027.firebasestorage.app",
+    messagingSenderId: "64134203612",
+    appId: "1:64134203612:web:ad5fc877c3802afd888c19"
+  };
+  const COLLECTION = "schedules";
+  const SYNC_TEXT = { connecting: "동기화 중", live: "실시간 연결됨", offline: "오프라인 캐시" };
   const DOW = ["일", "월", "화", "수", "목", "금", "토"];
   // 2027년 공휴일·대체공휴일 (다른 해는 일요일만 빨강)
   const HOLIDAYS = new Set(("01-01 02-06 02-07 02-08 02-09 03-01 05-01 05-03 05-05 05-13 06-06 07-17 07-19 " +
@@ -4490,6 +4521,109 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
   let events = load();
   let cursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
   let editingId = null;
+  let fs = null;            // Firestore 인스턴스 (SDK를 못 불러오면 null → 오프라인 캐시)
+  let seeded = false;       // 빈 컬렉션에 기본 시드 3건을 1회만 자동 등록
+
+  // ── 동기화 상태 배지 ──
+  let syncState = "connecting";
+  function setSync(state) {
+    if (syncState === state) return;
+    syncState = state;
+    const box = $("scSync");
+    if (!box) return;
+    box.setAttribute("data-state", state);
+    $("scSyncText").textContent = SYNC_TEXT[state] || state;
+  }
+  function setNote(msg) {
+    const n = $("scNote");
+    if (!n) return;
+    n.textContent = msg || "";
+    n.style.display = msg ? "" : "none";
+  }
+
+  // ── 로컬 일정 ↔ Firestore 문서 변환 ──
+  function toDoc(item) {
+    return {
+      id: item.id, title: item.title, date: item.date,
+      start: item.start || "", end: item.end || "",
+      place: item.place || "", category: item.type, memo: item.memo || "",
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+  }
+  function fromDoc(id, d) {
+    return {
+      id: id, title: String(d.title || ""), date: String(d.date || ""),
+      start: String(d.start || ""), end: String(d.end || ""),
+      place: String(d.place || ""), type: TYPES.hasOwnProperty(d.category) ? d.category : "etc",
+      memo: String(d.memo || "")
+    };
+  }
+  function applySnapshot(snap) {
+    const list = [];
+    snap.forEach(function (docSnap) {
+      const ev = fromDoc(docSnap.id, docSnap.data() || {});
+      if (valid(ev)) list.push(ev);
+    });
+    events = list;
+    save(events);
+    render();
+  }
+
+  // ── Firestore 쓰기 (추가·수정 set / 삭제 delete) ──
+  function writeCloud(kind, payload) {
+    if (!fs) {
+      setNote("오프라인 캐시 모드예요. 지금 변경은 이 기기에만 저장돼요.");
+      return;
+    }
+    setNote("");
+    let p;
+    try {
+      const ref = fs.collection(COLLECTION).doc(kind === "set" ? payload.id : payload);
+      p = kind === "set" ? ref.set(toDoc(payload)) : ref.delete();
+    } catch (err) { writeFailed(err); return; }
+    if (p && typeof p.catch === "function") p.catch(writeFailed);
+  }
+  function writeFailed(err) {
+    const code = err && err.code ? String(err.code).split("/").pop() : "";
+    setNote("서버에 저장하지 못했어요. 잠시 후 다시 시도해 주세요." + (code ? " (" + code + ")" : ""));
+  }
+
+  // ── 실시간 구독 시작 (onSnapshot) ──
+  function initSync() {
+    if (typeof firebase === "undefined" || !firebase.initializeApp || !firebase.firestore) {
+      setSync("offline");
+      return;
+    }
+    try {
+      if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      fs = firebase.firestore();
+      const col = fs.collection(COLLECTION);
+      let first = true;
+      col.onSnapshot(function (snap) {
+        if (snap.empty && first && !seeded) {
+          // 컬렉션이 완전히 비어 있을 때만 기본 시드 3건을 한 번 등록
+          seeded = true;
+          const batch = fs.batch();
+          SEED.forEach(function (e) { batch.set(col.doc(e.id), toDoc(e)); });
+          batch.commit().catch(function (err) {
+            setNote("기본 일정을 서버에 등록하지 못했어요." + (err && err.code ? " (" + String(err.code).split("/").pop() + ")" : ""));
+          });
+        } else if (!snap.empty) {
+          applySnapshot(snap);
+        }
+        first = false;
+        setSync("live");
+      }, function () {
+        setSync("offline");
+      });
+    } catch (e) {
+      fs = null;
+      setSync("offline");
+      return;
+    }
+    // 연결이 오래 걸리면 캐시 상태로 표시 (스냅샷이 도착하면 실시간 연결됨으로 바뀜)
+    setTimeout(function () { if (syncState === "connecting") setSync("offline"); }, 6000);
+  }
 
   const sorted = () => events.slice().sort((a, b) => (a.date + (a.start || "")).localeCompare(b.date + (b.start || "")));
   function el(tag, cls, text) {
@@ -4588,11 +4722,21 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
   }
   const closeModal = () => $("scModal").classList.remove("open");
 
-  function commit(next) {
+  function saveItem(item) {
+    const next = events.filter(x => x.id !== item.id).concat(item);
     if (!save(next)) { $("scErr").textContent = "이 기기에 저장하지 못했어요."; return; }
     events = next;
     closeModal();
     render();
+    writeCloud("set", item);
+  }
+  function deleteItem(id) {
+    const next = events.filter(x => x.id !== id);
+    if (!save(next)) { $("scErr").textContent = "이 기기에 저장하지 못했어요."; return; }
+    events = next;
+    closeModal();
+    render();
+    writeCloud("delete", id);
   }
 
   $("scForm").addEventListener("submit", e => {
@@ -4608,11 +4752,11 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     if (item.start && item.end && item.end < item.start) { $("scErr").textContent = "종료 시간이 시작 시간보다 빨라요."; return; }
     const p = item.date.split("-").map(Number);
     cursor = new Date(p[0], p[1] - 1, 1);
-    commit(events.filter(x => x.id !== item.id).concat(item));
+    saveItem(item);
   });
   $("scDeleteBtn").addEventListener("click", () => $("scDeleteBar").classList.add("open"));
   $("scDeleteNoBtn").addEventListener("click", () => $("scDeleteBar").classList.remove("open"));
-  $("scDeleteYesBtn").addEventListener("click", () => commit(events.filter(x => x.id !== editingId)));
+  $("scDeleteYesBtn").addEventListener("click", () => deleteItem(editingId));
   $("scCancelBtn").addEventListener("click", closeModal);
   $("scModal").addEventListener("click", e => { if (e.target === $("scModal")) closeModal(); });
   $("scAddBtn").addEventListener("click", () => {
@@ -4639,6 +4783,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
   if (wide.addEventListener) wide.addEventListener("change", render); else wide.addListener(render);
   $("tabBtnSchedule").addEventListener("click", render);
   render();
+  initSync();
 })();
 </script>
 
