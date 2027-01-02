@@ -3767,16 +3767,22 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
         const target = rule[wIdx];
         if (target === undefined || target >= r.matches.length) continue;
         const end = Math.min(r.matches.length, w + 4);
+        let waveFixedChanged = false;
         for (let i = w; i < end; i++) {
           const want = (i === target);
-          if (!!r.matches[i].court1Fixed !== want) { r.matches[i].court1Fixed = want; changed = true; }
+          if (!!r.matches[i].court1Fixed !== want) { r.matches[i].court1Fixed = want; waveFixedChanged = true; }
         }
-        let nextC = 2;
-        for (let i = w; i < end; i++) {
-          const m = r.matches[i];
-          if (m.locked || m.court1Fixed) continue;
-          if (m.assignedCourt !== nextC) { m.assignedCourt = nextC; changed = true; }
-          nextC = nextC >= 4 ? 2 : nextC + 1;
+        // ★1코트 배정이 실제로 바뀐 타임에서만 표시용 코트 번호(2·3·4)를 규칙 생성 때와 같이 다시 매긴다.
+        // 이미 규칙과 같으면 사용자가 직접 고른 2·3·4 코트 번호를 그대로 둔다 (되돌아감 회귀 방지).
+        if (waveFixedChanged) {
+          changed = true;
+          let nextC = 2;
+          for (let i = w; i < end; i++) {
+            const m = r.matches[i];
+            if (m.locked || m.court1Fixed) continue;
+            m.assignedCourt = nextC;
+            nextC = nextC >= 4 ? 2 : nextC + 1;
+          }
         }
         if (r.matches[target].assignedCourt !== 1) { r.matches[target].assignedCourt = 1; changed = true; }
       }
@@ -5357,7 +5363,9 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
       if (fs) {
         try {
           fs.collection(COLLECTION).doc(item.id).get({ source: "server" }).then(function (docSnap) {
-            if (!docSnap.exists) {
+            // 서버에서 사라진 '원래 서버에 있던' 일정만 삭제됨으로 본다.
+            // 서버에 문서가 없던 기본 일정(P1-3 화면 보충분)은 수정하면 새 문서로 저장한다.
+            if (!docSnap.exists && knownServerIds.has(item.id)) {
               events = events.filter(x => x.id !== item.id);
               save(events);
               $("scErr").textContent = "다른 기기에서 이미 삭제된 일정이에요. 저장하지 않았습니다.";
