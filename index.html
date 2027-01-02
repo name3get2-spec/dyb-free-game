@@ -1877,13 +1877,20 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
 #scheduleView .btn{min-height:44px;min-width:44px}
 .sc-card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:18px;min-width:0}
 .sc-card h2,.sc-card h3{margin:0;font-size:21px;font-weight:700;letter-spacing:-.5px}
-.sc-nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px}
-.sc-nav .sc-range{flex:1;text-align:center;font-weight:800;font-size:15px;min-width:110px}
-.sc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+/* 일정 탭 상단 1줄 콤팩트 바 (48~56px) */
+.sc-topbar{padding:4px 8px;border-radius:16px}
+.sc-bar{display:flex;align-items:center;gap:6px;min-width:0}
+.sc-bar-left{display:flex;align-items:center;gap:5px;flex:0 0 auto;min-width:0}
+.sc-topbar h2{font-size:15px;font-weight:800;letter-spacing:-.4px;white-space:nowrap}
+.sc-bar-nav{display:flex;align-items:center;gap:2px;flex:1 1 auto;justify-content:center;min-width:0}
+.sc-topbar .btn{min-height:44px;min-width:0;padding:0 8px;font-size:12.5px;border-radius:10px}
+.sc-topbar .sc-arrow{padding:0 5px;font-size:12px}
+.sc-topbar .sc-range{font-weight:800;font-size:13.5px;line-height:1.2;text-align:center;white-space:nowrap;letter-spacing:-.2px;flex:0 1 auto;min-width:0}
+.sc-topbar .sc-add{padding:0 12px;font-size:13px}
+.sc-topbar .sc-note{margin:4px 2px 2px}
 .sc-months{display:grid;grid-template-columns:1fr;gap:12px;touch-action:pan-y}
 .sc-months[data-layout="landscape2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
 .sc-months[data-layout="portrait4"]{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,auto);grid-auto-flow:column}
-.sc-hint{margin-top:6px;text-align:center;font-size:11px;font-weight:600;line-height:1.4;color:var(--muted)}
 .sc-month{padding:14px 8px}
 .sc-month h3{padding:0 6px 10px}
 .sc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
@@ -1897,11 +1904,15 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
 .sc-dots{display:flex;align-items:center;gap:3px;font-size:10px;color:var(--muted)}
 .sc-dot{width:6px;height:6px;border-radius:50%;background:var(--faint)}
 .sc-dot.regular{background:var(--accent)} .sc-dot.wed{background:var(--gold)}
-.sc-list{list-style:none;margin:12px 0 0;padding:0}
-.sc-item{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:12px 0;border:0;border-top:1px solid var(--row-line);background:none;color:var(--text);cursor:pointer}
-.sc-tag{flex:0 0 auto;border-radius:7px;padding:3px 8px;font-size:11.5px;font-weight:700;background:var(--tag-bg);color:var(--tag-text)}
+.sc-list-card{padding:12px 14px 4px}
+.sc-list-card h3{font-size:15px;letter-spacing:-.3px}
+.sc-list{list-style:none;margin:4px 0 0;padding:0}
+.sc-item{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;width:100%;min-width:0;text-align:left;padding:9px 0;border:0;border-top:1px solid var(--row-line);background:none;color:var(--text);cursor:pointer}
+.sc-list li:first-child .sc-item{border-top:0}
+.sc-tag{flex:0 0 auto;border-radius:7px;padding:2px 7px;font-size:11px;font-weight:700;line-height:1.5;background:var(--tag-bg);color:var(--tag-text);white-space:nowrap}
 .sc-tag.regular{background:var(--ribbon);color:var(--text)} .sc-tag.wed{background:#fff5e0;color:#b26a00}
-.sc-item b{display:block;font-size:15px} .sc-item small{display:block;color:var(--muted);font-size:12.5px;line-height:1.5;overflow-wrap:anywhere}
+.sc-it-title{flex:0 0 auto;font-size:14px;font-weight:800;letter-spacing:-.2px;white-space:nowrap}
+.sc-it-rest{flex:1 1 auto;min-width:0;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12.5px;font-weight:600}
 .sc-empty{color:var(--muted);font-size:13.5px;padding:12px 0}
 @media (min-width:768px){
   .sc-day,.sc-blank{min-height:56px}
@@ -1931,6 +1942,11 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
   .sc-sync[data-state="live"]{background:#123524;border-color:#1f5c3d;color:#8ee0b0}
   .sc-sync[data-state="connecting"]{background:#3a2c10;border-color:#6b5217;color:#ffd27a}
   .sc-note{color:#ffd27a}
+/* 상단 콤팩트 바: 동기화 배지 최소 폭 (모바일은 도트만, 600px 이상은 ● 실시간) */
+.sc-topbar .sc-sync{padding:0;border:0;background:transparent;gap:4px}
+.sc-topbar .sc-sync-text{display:none;font-size:11px;font-weight:700;line-height:1.4}
+.sc-topbar .sc-sync-dot{width:8px;height:8px}
+@media (min-width:600px){.sc-topbar .sc-sync-text{display:inline}}
 
 </style>
 <style id="dyb-fix-style">
@@ -2410,25 +2426,24 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
   </div>
 </div>
 <section id="scheduleView">
-  <div class="sc-card">
-    <div class="sc-head">
-      <div class="sc-head-title">
-        <h2>📅 일정</h2>
-        <span class="sc-sync" id="scSync" data-state="connecting" role="status" aria-live="polite"><span class="sc-sync-dot" aria-hidden="true"></span><span id="scSyncText">동기화 중</span></span>
+  <div class="sc-card sc-topbar">
+    <div class="sc-bar">
+      <div class="sc-bar-left">
+        <h2>일정</h2>
+        <span class="sc-sync" id="scSync" data-state="connecting" role="status" aria-live="polite" title="동기화 중"><span class="sc-sync-dot" aria-hidden="true"></span><span class="sc-sync-text" id="scSyncText">동기화 중</span></span>
       </div>
-      <button class="btn primary" id="scAddBtn" type="button">+ 일정 추가</button>
+      <div class="sc-bar-nav">
+        <button class="btn sc-arrow" id="scPrevBtn" type="button" aria-label="이전 달">◀</button>
+        <div class="sc-range" id="scRange" aria-live="polite"></div>
+        <button class="btn sc-arrow" id="scNextBtn" type="button" aria-label="다음 달">▶</button>
+        <button class="btn sc-today" id="scTodayBtn" type="button">오늘</button>
+      </div>
+      <button class="btn primary sc-add" id="scAddBtn" type="button" aria-label="일정 추가">+ 추가</button>
     </div>
     <div class="sc-note" id="scNote" role="alert" style="display:none"></div>
-    <div class="sc-nav">
-      <button class="btn" id="scPrevBtn" type="button" aria-label="이전">◀</button>
-      <div class="sc-range" id="scRange" aria-live="polite"></div>
-      <button class="btn" id="scNextBtn" type="button" aria-label="다음">▶</button>
-      <button class="btn" id="scTodayBtn" type="button">오늘</button>
-    </div>
-    <div class="sc-hint" id="scSwipeHint">↔ 좌우로 스와이프: 1달씩 이동</div>
   </div>
   <div class="sc-months" id="scMonths"></div>
-  <div class="sc-card">
+  <div class="sc-card sc-list-card">
     <h3 id="scListTitle">일정</h3>
     <ul class="sc-list" id="scList"></ul>
   </div>
@@ -4764,6 +4779,8 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
 (function () {
   const KEY = "dyb_schedule_v1";
   const TYPES = { regular: "정모", wed: "수요벙개", etc: "기타" };
+  const REGULAR_BASE = 584; // 2027-01-03 정모 = 제584회, 날짜순으로 자동 증가(중간 삭제 시 자동 당김)
+  const SCHED_SYNC_TEXT = { connecting: "연결 중", live: "실시간", offline: "오프라인" };
   // Firebase 실시간 동기화 구성 (Firebase 웹 앱의 공개 클라이언트 설정 — 비밀 키 아님)
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyDUhfzyaZMb-HVU3PeR1xGpW6r2vf1nnZc",
@@ -4780,8 +4797,8 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
   const HOLIDAYS = new Set(("01-01 02-06 02-07 02-08 02-09 03-01 05-01 05-03 05-05 05-13 06-06 07-17 07-19 " +
     "08-15 08-16 09-14 09-15 09-16 10-03 10-04 10-09 10-11 12-25 12-27").split(" ").map(d => "2027-" + d));
   const SEED = [
-    { id: "seed-0103", title: "제584회 정모", date: "2027-01-03", start: "12:50", end: "17:50", place: "훈련원공원 1층", type: "regular", memo: "카페+앱 병행 마감" },
-    { id: "seed-0106", title: "수요벙개", date: "2027-01-06", start: "14:00", end: "16:50", place: "금호스포츠센터", type: "wed", memo: "" },
+    { id: "seed-0103", title: "정모", date: "2027-01-03", start: "12:50", end: "17:50", place: "훈련원공원 1층", type: "regular", memo: "카페+앱 병행 마감" },
+    { id: "seed-0106", title: "수요민턴벙개", date: "2027-01-06", start: "14:00", end: "16:50", place: "금호스포츠센터", type: "wed", memo: "" },
     { id: "seed-0110", title: "정모", date: "2027-01-10", start: "12:50", end: "17:50", place: "훈련원공원 1층", type: "regular", memo: "앱 전용 신청" }
   ];
   const $ = id => document.getElementById(id);
@@ -4838,7 +4855,11 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     const box = $("scSync");
     if (!box) return;
     box.setAttribute("data-state", state);
-    $("scSyncText").textContent = SYNC_TEXT[state] || state;
+    const label = SCHED_SYNC_TEXT[state] || state;
+    const txt = $("scSyncText");
+    if (txt) txt.textContent = label;
+    box.setAttribute("title", label);
+    box.setAttribute("aria-label", label);
   }
   function setNote(msg) {
     const n = $("scNote");
@@ -4980,6 +5001,17 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
   }
 
   const sorted = () => events.slice().sort((a, b) => (a.date + (a.start || "")).localeCompare(b.date + (b.start || "")));
+  // 정모 회차 자동 계산: 날짜순 정모 목록에서 584 + index. 문서에는 회차를 박지 않고 화면에서 실시간 계산한다.
+  function roundTitle(ev, index) {
+    let base = String(ev.title || "").replace(/^\s*제?\s*\d+\s*회\s*/, "").trim();
+    if (!base) base = "정모";
+    return "제" + (REGULAR_BASE + index) + "회 " + base;
+  }
+  function regularTitleMap(list) {
+    const map = {};
+    list.filter(function (e) { return e.type === "regular"; }).forEach(function (e, i) { map[e.id] = roundTitle(e, i); });
+    return map;
+  }
   function el(tag, cls, text) {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -5029,10 +5061,10 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     const count = curLayout.count;
     const months = [];
     for (let i = 0; i < count; i++) months.push(new Date(cursor.getFullYear(), cursor.getMonth() + i, 1));
-    const label = d => d.getFullYear() + "년 " + (d.getMonth() + 1) + "월";
-    $("scRange").textContent = count === 1 ? label(months[0]) : label(months[0]) + " ~ " + label(months[count - 1]);
-    const hint = $("scSwipeHint");
-    if (hint) hint.textContent = "↔ 좌우로 스와이프: " + curLayout.step + "달씩 이동";
+    const label = d => d.getFullYear() + "." + pad(d.getMonth() + 1);
+    const lastMonth = months[count - 1];
+    $("scRange").textContent = count === 1 ? label(months[0])
+      : (months[0].getFullYear() === lastMonth.getFullYear() ? label(months[0]) + "~" + pad(lastMonth.getMonth() + 1) : label(months[0]) + "~" + label(lastMonth));
     const box = $("scMonths");
     box.dataset.layout = curLayout.mode;
     box.textContent = "";
@@ -5042,7 +5074,9 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
     $("scListTitle").textContent = count === 1 ? (months[0].getMonth() + 1) + "월 일정" : "표시 중인 " + count + "개월 일정";
     const ul = $("scList");
     ul.textContent = "";
-    const list = sorted().filter(e => keys.includes(e.date.slice(0, 7)));
+    const all = sorted();
+    const roundTitles = regularTitleMap(all);
+    const list = all.filter(e => keys.includes(e.date.slice(0, 7)));
     if (!list.length) ul.appendChild(el("li", "sc-empty", "등록된 일정이 없어요."));
     list.forEach(e => {
       const li = el("li");
@@ -5050,14 +5084,14 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
       b.type = "button";
       b.dataset.id = e.id;
       b.appendChild(el("span", "sc-tag " + e.type, TYPES[e.type]));
-      const body = el("span");
+      b.appendChild(el("b", "sc-it-title", e.type === "regular" ? roundTitles[e.id] : e.title));
       const p = e.date.split("-").map(Number);
       const dow = DOW[new Date(p[0], p[1] - 1, p[2]).getDay()];
       const time = e.start || e.end ? (e.start || "") + "~" + (e.end || "") : "";
-      body.appendChild(el("b", "", e.title));
-      body.appendChild(el("small", "", [p[1] + "/" + p[2] + " (" + dow + ")", time, e.place].filter(Boolean).join(" · ")));
-      if (e.memo) body.appendChild(el("small", "", e.memo));
-      b.appendChild(body);
+      const rest = [p[1] + "/" + p[2] + "(" + dow + ")", time, e.place, e.memo].filter(Boolean).join(" · ");
+      const restEl = el("span", "sc-it-rest", rest);
+      restEl.title = rest;
+      b.appendChild(restEl);
       li.appendChild(b);
       ul.appendChild(li);
     });
@@ -5135,6 +5169,7 @@ html #dybAuthGate .dyb-gate-btn{background:#00a8c8;border:1.5px solid #0e1c36;bo
       start: $("scStart").value, end: $("scEnd").value,
       place: $("scPlace").value.trim(), type: $("scType").value, memo: $("scMemo").value.trim()
     };
+    if (!item.title && item.type === "regular") item.title = "정모";
     if (!item.title) { $("scErr").textContent = "제목을 입력해 주세요."; return; }
     if (!valid(item)) { $("scErr").textContent = "날짜를 선택해 주세요."; return; }
     if (item.start && item.end && item.end < item.start) { $("scErr").textContent = "종료 시간이 시작 시간보다 빨라요."; return; }
