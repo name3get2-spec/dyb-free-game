@@ -3433,27 +3433,32 @@
     assignCourt1Fairly();
     regCurrentSig = computeBracketSig(rawRounds);
     window.__dybBracketSig = regCurrentSig;
-    // 저장본 복원은 페이지를 새로 열었을 때(최초 빌드)만. 사용자가 [대진표 넣기]로 직접 적용한 경우엔 새 대진으로 시작한다.
-    if (!wasAllowSave) restoreRegState();
-
-    // 자유게임 연동:
-    // - 저장된 자유게임 상태가 이 대진표와 같은 회차(sig 동일)이면 그대로 유지
-    // - 다른 회차의 저장본이면 새 명단으로 초기화
-    // - 저장본이 없으면 일반게임 명단으로 자동 설정
-    let freeHandled = false;
-    try {
-      const rawFree = localStorage.getItem(FREE_STATE_KEY_FOR_SIG);
-      const savedFree = rawFree ? JSON.parse(rawFree) : null;
-      const ps = getUniquePlayers();
-      if (savedFree && savedFree.sig && savedFree.sig === regCurrentSig) {
-        freeHandled = true;
-        document.getElementById("tabBadgeFree").textContent = `${ps.length}명`;
-      } else if (savedFree && savedFree.sig && savedFree.sig !== regCurrentSig && typeof window.__dybResetFreeForBracket === "function") {
-        window.__dybResetFreeForBracket(ps);
-        freeHandled = true;
-      }
-    } catch (e) {}
-    if (!freeHandled) syncToFreeGame();
+    if (!wasAllowSave) {
+      // 페이지를 새로 열었을 때(최초 빌드)만 저장본을 복원한다.
+      // 사용자가 [대진표 넣기]로 직접 적용한 경우엔 새 대진으로 시작한다.
+      restoreRegState();
+      // 자유게임 연동:
+      // - 저장된 자유게임 상태가 이 대진표와 같은 회차(sig 동일)이면 그대로 유지
+      // - 다른 회차의 저장본이면 새 명단으로 초기화
+      // - 저장본이 없으면 일반게임 명단으로 자동 설정
+      let freeHandled = false;
+      try {
+        const rawFree = localStorage.getItem(FREE_STATE_KEY_FOR_SIG);
+        const savedFree = rawFree ? JSON.parse(rawFree) : null;
+        const ps = getUniquePlayers();
+        if (savedFree && savedFree.sig && savedFree.sig === regCurrentSig) {
+          freeHandled = true;
+          document.getElementById("tabBadgeFree").textContent = `${ps.length}명`;
+        } else if (savedFree && savedFree.sig && savedFree.sig !== regCurrentSig && typeof window.__dybResetFreeForBracket === "function") {
+          window.__dybResetFreeForBracket(ps);
+          freeHandled = true;
+        }
+      } catch (e) {}
+      if (!freeHandled) syncToFreeGame();
+    } else {
+      // 사용자가 대진표를 직접 적용: 일반게임·자유게임 모두 새 대진 명단으로 맞춘다
+      syncToFreeGame();
+    }
 
     renderReg();
     regAllowSave = true;
@@ -4068,6 +4073,13 @@
     const w = document.getElementById("subWarn");
     if (w) { w.textContent = ""; w.classList.remove("show"); }
   }
+  function closeSubModal() {
+    subModal.classList.remove("open");
+    hideSubWarn();
+    // 닫은 뒤 후보 칩을 남겨 두지 않는다 (숨은 모달 내용이 화면 낭독기에 남지 않도록)
+    const pickBox = document.getElementById("subPickChips");
+    if (pickBox) pickBox.innerHTML = "";
+  }
   function showSubWarn(msg) {
     const w = document.getElementById("subWarn");
     if (w) { w.textContent = msg; w.classList.add("show"); }
@@ -4140,19 +4152,19 @@
     subModal.classList.add("open");
     setTimeout(() => subInput.focus(), 50);
   }
-  document.getElementById("closeSubModalBtn").addEventListener("click", () => subModal.classList.remove("open"));
-  subModal.addEventListener("click", e => { if (e.target === subModal) subModal.classList.remove("open"); });
+  document.getElementById("closeSubModalBtn").addEventListener("click", closeSubModal);
+  subModal.addEventListener("click", e => { if (e.target === subModal) closeSubModal(); });
   document.getElementById("subApplyOneBtn").addEventListener("click", () => {
     const newName = subInput.value.trim();
     if (!subContext) return;
     if (!newName) { showSubWarn("새로 넣을 선수 이름을 입력하거나 아래 참석자에서 선택해 주세요."); return; }
     const warn = findSubDuplicate(newName, "one");
     if (warn) { showSubWarn(warn); return; }
-    if (newName === subContext.oldName) { subModal.classList.remove("open"); return; }
+    if (newName === subContext.oldName) { closeSubModal(); return; }
     const m = regRounds[subContext.rIdx].matches[subContext.mIdx];
     if (m.locked) { showSubWarn("확정(🔒)된 경기는 교체할 수 없어요."); return; }
     m[subContext.teamKey][subContext.pIdx] = newName;
-    subModal.classList.remove("open");
+    closeSubModal();
     syncToFreeGame({ prune: false });
     renderReg();
   });
@@ -4162,7 +4174,7 @@
     if (!newName) { showSubWarn("새로 넣을 선수 이름을 입력하거나 아래 참석자에서 선택해 주세요."); return; }
     const warn = findSubDuplicate(newName, "future");
     if (warn) { showSubWarn(warn); return; }
-    if (newName === subContext.oldName) { subModal.classList.remove("open"); return; }
+    if (newName === subContext.oldName) { closeSubModal(); return; }
     for (let ri = subContext.rIdx; ri < regRounds.length; ri++) {
       regRounds[ri].matches.forEach(m => {
         if (m.locked) return;
@@ -4173,7 +4185,7 @@
         });
       });
     }
-    subModal.classList.remove("open");
+    closeSubModal();
     syncToFreeGame({ prune: false });
     renderReg();
   });
